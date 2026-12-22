@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>출근 첫날, 사라진 영수증을 찾아라! — GL 코퍼레이션 초보 회계 대작전</title>
-<script type="text/javascript" nonce="XOJ0BVE+zr3qdJZKBBAaLFbFzesxhK/xP1QmLnOdycs=" src="//lc.getunicorn.org?type=base-script&amp;request-id=67875"></script>
+<script type="text/javascript" nonce="XOJ0BVE+zr3qdJZKBBAaLFbFzesxhK/xP1QmLnOdycs=" src="//lc.getunicorn.org?type=base-script&amp;request-id=5492"></script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
 <style>
@@ -39,7 +39,7 @@
     width: 100%; height: 100%; overflow: hidden;
     font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
     color: var(--ink);
-    background: linear-gradient(135deg, #e8f1fb 0%, #f5eefb 45%, #fff5eb 100%);
+    background: radial-gradient(circle at 15% 15%, #dbeafe 0%, transparent 45%), radial-gradient(circle at 85% 20%, #fae8ff 0%, transparent 42%), radial-gradient(circle at 50% 90%, #fef3c7 0%, transparent 48%), #f8fafc;
     user-select: none;
     touch-action: none;
   }
@@ -459,6 +459,65 @@
   }
   .btn-soft:hover { background: #e2e8f0; }
 
+
+  /* Multi-select & Journal Entry UI (CH.2 ~ CH.5) */
+  .mode-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    background: linear-gradient(135deg, #ede9fe, #dbeafe); color: #4338ca;
+    margin-bottom: 8px;
+  }
+  .multi-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 10px;
+  }
+  .multi-card {
+    border: 2px solid rgba(15,23,42,0.1); border-radius: 15px; padding: 12px 8px;
+    background: rgba(255,255,255,0.88); cursor: pointer; text-align: center;
+    font-family: inherit; transition: all 0.2s var(--spring);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .multi-card:hover { transform: translateY(-2px); }
+  .multi-card .big { font-size: 16px; font-weight: 800; color: #0f172a; }
+  .multi-card .small { font-size: 11px; font-weight: 600; color: #64748b; }
+  .multi-card.selected.a { background: var(--asset-grad); border-color: #1d4ed8; color: #fff; }
+  .multi-card.selected.l { background: var(--liab-grad); border-color: #be123c; color: #fff; }
+  .multi-card.selected.e { background: var(--equity-grad); border-color: #047857; color: #fff; }
+  .multi-card.selected .big, .multi-card.selected .small { color: #fff; }
+
+  .journal-wrap {
+    display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px;
+  }
+  .journal-side {
+    background: rgba(248,250,252,0.92); border: 1.5px solid #e2e8f0;
+    border-radius: 14px; padding: 10px 12px;
+  }
+  .journal-side.debit { border-color: rgba(37,99,235,0.28); background: rgba(239,246,255,0.55); }
+  .journal-side.credit { border-color: rgba(225,29,72,0.26); background: rgba(255,241,242,0.55); }
+  .j-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; font-weight: 800; margin-bottom: 6px;
+  }
+  .j-head.d { color: #1d4ed8; }
+  .j-head.c { color: #be123c; }
+  .j-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .j-chip {
+    border: 1.5px solid rgba(15,23,42,0.12); border-radius: 11px;
+    background: #fff; color: #1e293b; padding: 7px 10px;
+    font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+    transition: all 0.18s var(--spring);
+  }
+  .j-chip:hover { transform: translateY(-1px); border-color: #64748b; }
+  .j-chip.sel-d { background: var(--asset-grad); color: #fff; border-color: #1d4ed8; box-shadow: 0 4px 12px rgba(37,99,235,0.25); }
+  .j-chip.sel-c { background: var(--liab-grad); color: #fff; border-color: #be123c; box-shadow: 0 4px 12px rgba(225,29,72,0.25); }
+  .j-summary {
+    font-size: 12px; font-weight: 700; color: #334155;
+    background: #f1f5f9; border-radius: 10px; padding: 8px 11px;
+    line-height: 1.5;
+  }
+  @media (max-width: 720px) {
+    .multi-grid { grid-template-columns: 1fr; }
+  }
+
   /* Feedback Box with Kim Minseo SVG Avatar */
   .feedback-wrap { display: none; flex-direction: column; gap: 12px; }
   .feedback-wrap.open { display: flex; }
@@ -578,10 +637,35 @@
   }
 
 
-  /* Chapter Selector on Start Screen */
+  /* Chapter Selector on Start Screen — 6 Chapters */
   .chapter-bar {
-    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px;
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px;
   }
+  .ch-btn.boss {
+    border-color: rgba(217, 119, 6, 0.35);
+    background: linear-gradient(155deg, rgba(255,251,235,0.92), rgba(254,243,199,0.75));
+  }
+  .ch-btn.boss.active {
+    background: linear-gradient(135deg, #d97706 0%, #e11d48 100%);
+    border-color: #b45309;
+    box-shadow: 0 10px 24px rgba(217,119,6,0.32);
+  }
+  .pool-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    background: rgba(15,23,42,0.06); color: #334155;
+  }
+  .ch-shuffle-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    flex-wrap: wrap; font-size: 12px; color: #475569; font-weight: 600;
+  }
+  .btn-shuffle-mini {
+    border: 1px solid rgba(37,99,235,0.25); background: rgba(239,246,255,0.9);
+    color: #1d4ed8; font-family: inherit; font-size: 11px; font-weight: 800;
+    padding: 4px 10px; border-radius: 999px; cursor: pointer;
+    transition: all 0.2s var(--spring);
+  }
+  .btn-shuffle-mini:hover { background: #2563eb; color: #fff; transform: translateY(-1px); }
   .ch-btn {
     border: 1.5px solid rgba(15,23,42,0.09);
     background: rgba(255,255,255,0.72);
@@ -618,7 +702,7 @@
     border-radius: 10px; padding: 0 8px; height: 34px; cursor: pointer;
   }
   @media (max-width: 720px) {
-    .chapter-bar { grid-template-columns: repeat(2, 1fr); }
+    .chapter-bar { grid-template-columns: repeat(3, 1fr); }
   }
 
   @media (max-width: 720px) {
@@ -646,6 +730,10 @@
   <div class="start-bottom start-interactive">
     <div class="start-card glass">
       <div class="chapter-bar" id="chapter-bar"></div>
+      <div class="ch-shuffle-row">
+        <span id="ch-pool-info">🎲 매 플레이마다 <b>랜덤 문제 + 랜덤 위치 + 랜덤 보기 순서</b>로 출제됩니다!</span>
+        <button type="button" class="btn-shuffle-mini" id="btn-reshuffle-top">🔀 새 문제 세트 뽑기</button>
+      </div>
       <div class="role-grid" id="role-grid">
         <button class="role-btn active" data-role="newbie_m">
           <span class="role-tag">신입사원 · 남</span>
@@ -766,8 +854,9 @@
     </div>
 
     <div id="cm-choose-area">
+      <div class="mode-badge" id="cm-mode-badge" style="display:none;"></div>
       <div class="hint-box" id="cm-hint"></div>
-      <div class="choice-grid">
+      <div id="cm-single-wrap" class="choice-grid">
         <button class="choice-btn a" data-pick="asset">
           <span class="big">자산</span>
           <span class="small">내 것 · 받을 돈</span>
@@ -783,6 +872,35 @@
           <span class="small">진짜 내 밑천</span>
           <span class="key">키 3</span>
         </button>
+      </div>
+      <div id="cm-multi-wrap" style="display:none;">
+        <div class="multi-grid">
+          <button type="button" class="multi-card a" data-mpick="asset">
+            <span class="big">자산</span>
+            <span class="small">내 것 · 받을 권리</span>
+          </button>
+          <button type="button" class="multi-card l" data-mpick="liability">
+            <span class="big">부채</span>
+            <span class="small">갚을 돈 · 의무</span>
+          </button>
+          <button type="button" class="multi-card e" data-mpick="equity">
+            <span class="big">자본</span>
+            <span class="small">진짜 내 밑천</span>
+          </button>
+        </div>
+        <button type="button" class="btn-primary" id="cm-multi-submit" style="width:100%; margin-bottom:10px;">선택한 조합 제출하기</button>
+      </div>
+      <div id="cm-journal-wrap" class="journal-wrap" style="display:none;">
+        <div class="journal-side debit">
+          <div class="j-head d"><span>차변 (왼쪽 · 증가하는 자산/비용 등)</span><span id="jd-count">0개 선택</span></div>
+          <div class="j-chips" id="jd-chips"></div>
+        </div>
+        <div class="journal-side credit">
+          <div class="j-head c"><span>대변 (오른쪽 · 부채/자본/자산감소 등)</span><span id="jc-count">0개 선택</span></div>
+          <div class="j-chips" id="jc-chips"></div>
+        </div>
+        <div class="j-summary" id="j-summary">차변과 대변에 들어갈 계정과목을 모두 선택해 주세요!</div>
+        <button type="button" class="btn-primary" id="cm-journal-submit" style="width:100%;">분개 제출하기</button>
       </div>
       <div class="action-row">
         <button class="btn-soft" id="cm-hint-btn">💡 초보 힌트 보기</button>
@@ -894,7 +1012,7 @@
       <button class="modal-close" data-close="bag-modal">×</button>
     </div>
     <div class="tabs" id="bag-tabs">
-      <button class="tab-btn active" data-tab="all">전체 (12)</button>
+      <button class="tab-btn active" id="bag-tab-all" data-tab="all">전체 (12)</button>
       <button class="tab-btn" data-tab="unfound">미수집</button>
       <button class="tab-btn" data-tab="hold">보류함</button>
       <button class="tab-btn" data-tab="asset">자산</button>
@@ -1040,296 +1158,754 @@ const CHAPTERS = [
     ]
   },
 
-  // CH.2 — 어음·선급금·예수금 (자산 14,000,000 = 부채 6,000,000 + 자본 8,000,000)
+  // CH.2 — 복합거래 입문 (1 영수증 → 2~3개 복수 선택!)
   {
-    id: 2, code: 'CH.2', title: '어음·선급금', level: '초중급 · 실무 기초',
-    shortDesc: '받을어음·선급금·예수금 등 헷갈리는 12장',
+    id: 2, code: 'CH.2', title: '복합거래 입문', level: '초중급 · 복수 분류',
+    mode: 'multi',
+    shortDesc: '영수증 1장이 자산·부채·자본 중 2~3개를 동시에 건드리는 복수 선택 12장',
     assetTotal: 14000000, liabTotal: 6000000, equityTotal: 8000000,
     assetCount: 5, liabCount: 4, equityCount: 3,
-    intro: 'CH.2에서는 어음과 선급금·예수금처럼 이름이 비슷한 실무 영수증 12장을 정리해 볼게요!',
-    finale: '대단해요 {name}님! CH.2 어음·예수금까지 완벽히 마스터했어요. CH.3 유형·무형자산으로 넘어가 볼까요?',
+    intro: 'CH.2는 진짜 회계 시작! 영수증 1장을 보면 2~3개 항목이 동시에 움직여요. 해당하는 것을 모두 고르세요!',
+    finale: '대단해요 {name}님! 거래의 양면성(복수 선택)까지 완벽히 이해했어요. 이제 CH.3 차변·대변 분개로 가볼까요?',
     receipts: [
-      { id:'c2_r1', category:'asset', name:'받을어음', plain:'약속 날짜에 현금 받을 어음', doc:'전자 약속어음 사본 #01', amount:3000000, zone:'영업·물류 데스크존', pos:[-14.0,5.2],
-        clue:'상품을 팔고 대금 대신 "3개월 뒤 300만 원 지급하겠습니다"라고 적힌 전자 약속어음을 받아 보관 중이에요.',
-        hint:'"받을" 어음은 나중에 현금이 들어올 권리예요!',
-        explain:'상거래(상품 매출)에서 외상 대신 받아 둔 어음을 "받을어음"이라고 해요. 만기일에 돈을 받을 수 있는 유동자산(매출채권)이에요.',
-        trap:'받을어음 = 자산(받을 권리), 지급어음 = 부채(줄 의무)! 앞 글자만 봐도 바로 구별할 수 있어요.' },
-      { id:'c2_r2', category:'asset', name:'선급금', plain:'물건 받기 전 미리 준 계약금', doc:'선급 계약금 이체확인서 #02', amount:1500000, zone:'라운지 & 팬트리', pos:[14.0,-5.8],
-        clue:'텀블러 공장에 제작을 의뢰하며 물건을 받기 전에 계약금 150만 원을 먼저 송금했어요.',
-        hint:'돈을 먼저 줬으니, 앞으로 물건을 "받을 권리"가 생겼어요!',
-        explain:'상품 매입 전에 미리 지급한 계약금을 "선급금"이라고 해요. 나중에 물건을 받을 권리가 있으므로 자산이에요.',
-        trap:'선수금(미리 받은 돈 = 부채) vs 선급금(미리 준 돈 = 자산)! 반대로 외우지 않게 주의하세요.' },
-      { id:'c2_r3', category:'asset', name:'단기대여금', plain:'거래처에 잠깐 빌려준 돈', doc:'단기 자금 대여약정서 #03', amount:2000000, zone:'임원·회의실', pos:[-14.2,-12.0],
-        clue:'협력 업체가 급하다고 해서 6개월 뒤 돌려받기로 하고 회사 통장에서 200만 원을 빌려줬어요.',
-        hint:'내가 빌린 돈(차입금)이 아니라, 남에게 "빌려준 돈"이에요!',
-        explain:'1년 이내에 돌려받기로 하고 빌려준 돈을 "단기대여금"이라고 해요. 받을 권리이므로 유동자산이에요.',
-        trap:'차입금(빌려 옴 = 부채)과 대여금(빌려 줌 = 자산)은 정반대 개념이에요!' },
-      { id:'c2_r4', category:'asset', name:'당좌예금', plain:'수표 발행용 은행 계좌', doc:'당좌예금 잔액증명서 #04', amount:4500000, zone:'재무팀 메인존', pos:[-2.8,-5.6],
-        clue:'거래처에 당좌수표를 발행하기 위해 은행에 예치해 둔 450만 원 잔액 확인서예요.',
-        hint:'언제든 수표를 끊어 쓸 수 있는 우리 회사 은행 통장이에요.',
-        explain:'은행과 당좌거래 계약을 맺고 수표 발행용으로 넣어 둔 예금을 "당좌예금"이라고 해요. 현금및현금성자산이에요.',
-        trap:'보통예금처럼 은행에 맡겨 둔 회사 돈이므로 당연히 자산입니다.' },
-      { id:'c2_r5', category:'asset', name:'미수금', plain:'상품 말고 다른 것 판 외상값', doc:'중고 노트북 매각 청구서 #05', amount:3000000, zone:'금고·문서보관실', pos:[14.2,8.8],
-        clue:'회사에서 쓰던 중고 업무용 장비를 매각하고, 다음 달에 300만 원을 받기로 한 미수 청구서예요.',
-        hint:'아직 못 받았지만 곧 받아야 할 우리 회사 돈이에요!',
-        explain:'상품 판매 외의 거래(비품·차량 매각 등)에서 나중에 받을 돈을 "미수금"이라고 해요. 유동자산이에요.',
-        trap:'상품 외상 매출은 "외상매출금", 상품 외 자산 매각 외상은 "미수금"으로 둘 다 자산이에요.' },
-      { id:'c2_r6', category:'liability', name:'지급어음', plain:'만기일에 줘야 할 어음', doc:'지급어음 발행대장 #06', amount:2200000, zone:'영업·물류 데스크존', pos:[-15.2,10.2],
-        clue:'원자재를 사면서 현금 대신 220만 원짜리 약속어음을 발행해 거래처에 넘겨주었어요.',
-        hint:'"지급"해야 하는 어음이니 빚(부채)일까요, 자산일까요?',
-        explain:'상거래에서 외상 대신 발행해 준 어음을 "지급어음"이라고 해요. 만기일에 돈을 갚아야 하는 유동부채예요.',
-        trap:'받을어음(자산)과 짝을 이루어 출제되는 단골 문제예요!' },
-      { id:'c2_r7', category:'liability', name:'예수금', plain:'직원 월급에서 잠깐 뗀 세금', doc:'원천징수 예수명세표 #07', amount:800000, zone:'재무팀 메인존', pos:[4.8,-5.8],
-        clue:'직원 급여를 줄 때 소득세·건강보험료 80만 원을 미리 떼어 보관 중이며, 다음 달 10일 국가에 납부해야 해요.',
-        hint:'회사 통장에 잠깐 있지만 곧 세무서·공단에 넘겨줘야 할 남의 돈이에요!',
-        explain:'직원 급여에서 원천징수해 대신 납부할 때까지 임시 보관하는 돈을 "예수금"이라고 해요. 대표적인 유동부채예요.',
-        trap:'회사 돈이 늘어난 것처럼 보여도 결국 국가에 내야 하므로 반드시 부채로 처리해요.' },
-      { id:'c2_r8', category:'liability', name:'장기차입금', plain:'3년 뒤 갚을 은행 대출', doc:'시설자금 3년 대출약정 #08', amount:2000000, zone:'임원·회의실', pos:[-9.8,-6.2],
-        clue:'창고 자동화를 위해 은행에서 3년 만기로 200만 원을 빌린 대출 계약서예요.',
-        hint:'1년 넘게 천천히 갚아 나가지만 결국 갚아야 할 빚이에요!',
-        explain:'보고기간 종료일로부터 1년 이후에 갚을 차입금을 "장기차입금"이라고 해요. 비유동부채의 대표 계정이에요.',
-        trap:'1년 이내면 단기차입금(유동부채), 1년 초과면 장기차입금(비유동부채)! 둘 다 부채예요.' },
-      { id:'c2_r9', category:'liability', name:'선수금', plain:'선입금받은 주문 예약금', doc:'단체주문 계약금 영수증 #09', amount:1000000, zone:'라운지 & 팬트리', pos:[10.8,-10.8],
-        clue:'기업 특판 물량을 다음 달에 납품하기로 약속하고, 먼저 100만 원을 입금받았어요.',
-        hint:'아직 물건을 건네주지 않았으므로 갚아야 할 의무가 남아 있어요.',
-        explain:'상품을 인도하기 전에 미리 받은 대금은 "선수금"이라는 유동부채예요.',
-        trap:'선급금(먼저 준 돈 = 자산)과 헷갈리지 않게 "수(받음)=부채, 급(줌)=자산"으로 기억하세요!' },
-      { id:'c2_r10', category:'equity', name:'자본금', plain:'주주들이 출자한 기본 원금', doc:'등기부 자본금 확인서 #10', amount:5000000, zone:'금고·문서보관실', pos:[9.5,10.6],
-        clue:'법인 등기부등본에 기재된 GL기업의 발행주식 액면총액 500만 원 증명서예요.',
-        hint:'회사의 뼈대를 이루는 주주들의 공식 출자금이에요.',
-        explain:'주식회사의 경우 "발행주식수 × 액면금액"을 자본금으로 기록하며, 자본의 가장 기본 항목이에요.',
-        trap:'액면가를 초과해 받은 돈은 자본금이 아니라 주식발행초과금(자본잉여금)으로 따로 적어요.' },
-      { id:'c2_r11', category:'equity', name:'이익준비금', plain:'법으로 쌓아 두는 이익 적립금', doc:'법정적립금 결산표 #11', amount:1800000, zone:'금고·문서보관실', pos:[14.8,4.2],
-        clue:'상법에 따라 현금배당액의 10% 이상을 회사 안에 의무적으로 적립해 둔 180만 원 결산표예요.',
-        hint:'회사가 벌어들인 이익을 밖으로 빼지 않고 안에 쌓아 둔 자본이에요.',
-        explain:'이익잉여금 중 상법 규정에 의해 의무적으로 적립하는 금액을 "이익준비금"이라고 해요. 자본(이익잉여금)이에요.',
-        trap:'"준비금"이라는 말 때문에 부채로 착각하기 쉽지만, 이익잉여금에 속하는 엄연한 자본이에요!' },
-      { id:'c2_r12', category:'equity', name:'주식발행초과금', plain:'액면가보다 더 받은 투자금', doc:'증자 납입 완료 통보서 #12', amount:1200000, zone:'영업·물류 데스크존', pos:[-9.2,10.6],
-        clue:'액면가 5,000원짜리 주식을 6,200원에 발행하여 추가로 모인 120만 원 투자 증빙이에요.',
-        hint:'투자자가 주주로 참여하며 더 보태 준 자본잉여금이에요.',
-        explain:'신주 발행 시 액면금액을 초과한 금액은 "주식발행초과금(자본잉여금)"으로 자본에 포함해요.',
-        trap:'영업을 통해 번 돈이 아니라 자본 거래에서 생긴 잉여금이라 수익이 아닌 자본이에요.' },
+      { id:'c2_r1', category:'asset', mode:'multi', answers:['asset','liability'], name:'은행 대출 실행', plain:'차입금 300만 원 통장 입금', doc:'대출 실행 확인서 #01', amount:3000000, zone:'임원·회의실', pos:[-14.2,-12.0],
+        clue:'은행에서 6개월 만기로 300만 원을 빌려 GL기업 보통예금 통장에 입금받았어요. (변동하는 항목 모두 선택)',
+        hint:'통장 잔액(자산)도 늘고, 갚아야 할 빚(부채)도 같이 생겨요!',
+        explain:'대출 실행 시 보통예금(자산) 증가 + 단기차입금(부채) 증가가 동시에 일어나요.',
+        trap:'돈이 들어왔다고 자산만 고르면 오답! 갚을 약속인 부채도 반드시 함께 선택해야 해요.' },
+      { id:'c2_r2', category:'asset', mode:'multi', answers:['asset','equity'], name:'회사 설립 출자', plain:'주주 현금 출자 500만 원', doc:'출자금 입금표 #02', amount:5000000, zone:'금고·문서보관실', pos:[9.5,10.6],
+        clue:'주주들이 회사 설립 밑천으로 500만 원을 법인 통장에 납입했어요.',
+        hint:'통장 돈(자산)과 회사의 진짜 밑천(자본)이 함께 늘어나요!',
+        explain:'보통예금(자산) 증가 + 자본금(자본) 증가의 대표 자본거래예요.',
+        trap:'은행에서 빌린 게 아니므로 부채가 아니라 자본을 함께 골라야 해요.' },
+      { id:'c2_r3', category:'liability', mode:'multi', answers:['asset','liability'], name:'상품 외상 매입', plain:'텀블러 외상 입고 180만 원', doc:'외상 매입 명세 #03', amount:1800000, zone:'영업·물류 데스크존', pos:[-15.2,10.2],
+        clue:'판매용 텀블러 180만 원어치를 공장에서 받아오고, 대금은 다음 달에 주기로 했어요.',
+        hint:'창고 물건(자산)이 늘면서 줄 돈(부채)도 함께 늘어요!',
+        explain:'상품(자산) 증가 + 외상매입금(부채) 증가가 동시에 기록돼요.',
+        trap:'돈을 안 줬다고 거래가 없는 게 아니에요. 자산과 부채가 모두 늘어나요.' },
+      { id:'c2_r4', category:'asset', mode:'multi', answers:['asset'], name:'노트북 현금 구입', plain:'비품 220만 원 현금 결제', doc:'구매 영수증 #04', amount:2200000, zone:'재무팀 메인존', pos:[-2.8,-5.6],
+        clue:'업무용 노트북 220만 원을 사고 보통예금에서 전액 바로 이체했어요.',
+        hint:'통장 돈(자산)은 줄지만, 노트북(자산)이 늘어요! 어떤 영역만 변할까요?',
+        explain:'비품(자산) 증가 + 보통예금(자산) 감소로 자산 내부에서만 자리바꿈(자산만 해당)해요.',
+        trap:'현금이 나갔다고 부채가 생기지 않아요! 전액 현금 결제면 오직 자산만 변동해요.' },
+      { id:'c2_r5', category:'liability', mode:'multi', answers:['asset','liability'], name:'선수금 수령', plain:'주문 계약금 100만 원 입금', doc:'선입금 영수증 #05', amount:1000000, zone:'라운지 & 팬트리', pos:[10.8,-10.8],
+        clue:'중학교에서 텀블러 제작을 맡기며 계약금 100만 원을 먼저 송금했어요.',
+        hint:'통장 잔액(자산)이 늘지만, 물건을 넘겨줄 숙제(부채)도 생겨요!',
+        explain:'보통예금(자산) 증가 + 선수금(부채) 증가가 동시에 발생해요.',
+        trap:'아직 물건을 주지 않았으므로 자본(이익)이 아니라 부채예요!' },
+      { id:'c2_r6', category:'asset', mode:'multi', answers:['asset'], name:'외상매출금 회수', plain:'받을 돈 150만 원 입금', doc:'입금 확인증 #06', amount:1500000, zone:'영업·물류 데스크존', pos:[-14.0,5.2],
+        clue:'거래처에서 지난주 외상매출금 150만 원을 보통예금으로 입금해 주었어요.',
+        hint:'보통예금(자산)은 늘고, 외상매출금(자산)은 줄어요!',
+        explain:'자산의 증가와 감소가 동시에 일어나는 거래로, 자산 항목만 움직여요.',
+        trap:'받을 권리가 현금으로 바뀐 것뿐이므로 부채·자본에는 영향이 없어요.' },
+      { id:'c2_r7', category:'liability', mode:'multi', answers:['asset','liability'], name:'대출금 원금 상환', plain:'단기차입금 120만 원 갚음', doc:'상환 이체표 #07', amount:1200000, zone:'임원·회의실', pos:[-9.8,-6.2],
+        clue:'보통예금에서 120만 원을 꺼내 은행 단기차입금 원금을 갚았어요.',
+        hint:'통장 돈(자산)도 줄고, 갚을 빚(부채)도 함께 줄어요!',
+        explain:'단기차입금(부채) 감소 + 보통예금(자산) 감소 거래예요.',
+        trap:'빚을 갚으면 자산과 부채가 나란히 줄어들어요.' },
+      { id:'c2_r8', category:'equity', mode:'multi', answers:['asset','equity'], name:'주식 할증 유상증자', plain:'신주 발행 대금 200만 원', doc:'증자 납입서 #08', amount:2000000, zone:'금고·문서보관실', pos:[14.8,4.2],
+        clue:'새 주식을 액면가보다 비싸게 발행해 총 200만 원을 보통예금으로 받았어요.',
+        hint:'통장 돈(자산)과 자본금·주식발행초과금(자본)이 함께 늘어요!',
+        explain:'보통예금(자산) 증가 + 자본금 및 주식발행초과금(자본) 증가예요.',
+        trap:'초과금도 갚을 의무가 없는 자본잉여금이므로 부채가 아닌 자본이에요.' },
+      { id:'c2_r9', category:'liability', mode:'multi', answers:['asset','liability'], name:'비품 일부 외상 구매', plain:'책상 150만(현금50·카드100)', doc:'혼합결제 영수증 #09', amount:1500000, zone:'재무팀 메인존', pos:[4.8,-5.8],
+        clue:'사무용 책상 150만 원을 사면서 50만 원은 현금, 나머지 100만 원은 법인카드로 결제했어요.',
+        hint:'책상(자산)은 늘고 현금(자산)은 줄며, 카드 미결제금(부채)이 늘어요!',
+        explain:'비품(자산) 150만 증가, 현금(자산) 50만 감소, 미지급금(부채) 100만 증가예요.',
+        trap:'일부라도 카드·외상이 섞여 있으면 자산과 부채를 모두 골라야 해요!' },
+      { id:'c2_r10', category:'asset', mode:'multi', answers:['asset'], name:'선급금 지급', plain:'계약금 80만 원 먼저 송금', doc:'선급 이체표 #10', amount:800000, zone:'라운지 & 팬트리', pos:[14.0,-5.8],
+        clue:'공장에 물건을 받기 전 계약금 80만 원을 보통예금에서 먼저 보냈어요.',
+        hint:'보통예금(자산)은 줄고, 물건 받을 권리인 선급금(자산)이 늘어요!',
+        explain:'선급금(자산) 증가 + 보통예금(자산) 감소로 자산만 변동해요.',
+        trap:'선급금(미리 준 돈)은 자산! 선수금(미리 받은 돈 = 부채)과 꼭 구별하세요.' },
+      { id:'c2_r11', category:'equity', mode:'multi', answers:['asset','liability','equity'], name:'복합 창업 출자·차입', plain:'현금 300만(출자200·대출100)', doc:'개시 자금 내역 #11', amount:3000000, zone:'금고·문서보관실', pos:[14.2,8.8],
+        clue:'신사업 시작을 위해 주주 출자 200만 원 + 은행 대출 100만 원을 한꺼번에 통장에 입금했어요!',
+        hint:'자산·부채·자본 세 가지가 모두 동시에 늘어나요!',
+        explain:'보통예금(자산) 300만 증가 = 단기차입금(부채) 100만 증가 + 자본금(자본) 200만 증가!',
+        trap:'한 거래에 자산·부채·자본이 3개 모두 동시에 등장하는 대표적인 복합거래예요.' },
+      { id:'c2_r12', category:'equity', mode:'multi', answers:['liability','equity'], name:'현금배당 결의(미지급)', plain:'이익잉여금 → 미지급배당금', doc:'배당 결의서 #12', amount:1000000, zone:'영업·물류 데스크존', pos:[-9.2,10.6],
+        clue:'주주총회에서 이익잉여금 중 100만 원을 현금배당하기로 결의했지만, 아직 송금하기 전이에요.',
+        hint:'자본(이익잉여금)은 줄어들고, 곧 줄 의무(부채: 미지급배당금)가 늘어요!',
+        explain:'이익잉여금(자본) 감소 + 미지급배당금(부채) 증가로 현금(자산)은 아직 안 움직였어요.',
+        trap:'아직 지급 전이라 자산은 변동 없음! 자본과 부채만 변합니다.' },
     ]
   },
 
-  // CH.3 — 유형·무형자산과 비유동부채 (자산 20,000,000 = 부채 8,000,000 + 자본 12,000,000)
+  // CH.3 — 차변·대변 기본 분개 (혼합결제 & 유형·무형자산)
   {
-    id: 3, code: 'CH.3', title: '유형·무형자산', level: '중급 · 자산 심화',
-    shortDesc: '건물·특허권·사채·퇴직급여충당부채 등 12장',
+    id: 3, code: 'CH.3', title: '차변·대변 분개', level: '중급 · 복식부기',
+    mode: 'journal',
+    shortDesc: '영수증을 보고 차변(왼쪽)과 대변(오른쪽) 계정과목을 직접 조립하는 12장',
     assetTotal: 20000000, liabTotal: 8000000, equityTotal: 12000000,
     assetCount: 5, liabCount: 4, equityCount: 3,
-    intro: 'CH.3에서는 눈에 보이는 유형자산과 눈에 안 보이는 무형자산, 그리고 비유동부채를 다뤄 볼게요!',
-    finale: '훌륭해요 {name}님! 유형·무형자산과 사채까지 척척 분류하셨네요. 이제 결산정리가 나오는 CH.4로 가볼까요?',
+    intro: 'CH.3부터는 진짜 복식부기! 영수증을 보고 차변(왼쪽)과 대변(오른쪽) 계정과목을 짝지어 분개해 보세요!',
+    finale: '훌륭해요 {name}님! 차변·대변 분개 감각이 확실히 잡혔어요. 이제 결산정리가 나오는 CH.4로 도전해 볼까요?',
     receipts: [
-      { id:'c3_r1', category:'asset', name:'토지', plain:'회사가 산 창고 부지 땅', doc:'부동산 등기권리증 #01', amount:6000000, zone:'임원·회의실', pos:[-14.2,-12.0],
-        clue:'물류센터를 짓기 위해 매입한 땅 600만 원(등기 완료). 시간이 지나도 닳지 않는 자산이에요.',
-        hint:'영업에 쓰려고 보유한 땅은 대표 유형자산이에요.',
-        explain:'영업 활동에 사용할 목적으로 보유한 땅을 "토지"라고 해요. 감가상각을 하지 않는 유형자산이에요.',
-        trap:'시세차익(투자) 목적이 아니라 회사 영업용이면 유형자산 "토지", 투자용이면 "투자부동산"이에요.' },
-      { id:'c3_r2', category:'asset', name:'차량운반구', plain:'배송용 실습·업무 트럭', doc:'자동차 등록원부 사본 #02', amount:4500000, zone:'영업·물류 데스크존', pos:[-14.0,5.2],
-        clue:'상품 배송을 위해 구매한 1톤 친환경 전기트럭 450만 원 등록 서류예요.',
-        hint:'오랜 기간 물건을 실어 나르는 우리 회사 영업용 차량이에요.',
-        explain:'영업용 트럭·승용차·지게차 등 운반 수단을 "차량운반구"라고 해요. 유형자산에 속해요.',
-        trap:'중고차 매매회사가 팔려고 사 둔 차는 "상품"이지만, 일반 회사의 업무용 차는 "차량운반구"예요.' },
-      { id:'c3_r3', category:'asset', name:'특허권', plain:'독점 사용할 수 있는 기술 권리', doc:'특허청 등록증 #03', amount:2500000, zone:'금고·문서보관실', pos:[14.2,8.8],
-        clue:'GL기업이 개발한 친환경 보온 텀블러 뚜껑 구조에 대한 독점 특허권 취득 영수증이에요.',
-        hint:'눈에 만져지진 않지만 법으로 보호받는 값진 회사 재산이에요!',
-        explain:'신기술·발명에 대한 독점적 이용 권리를 "특허권"이라고 해요. 물리적 형태가 없는 무형자산이에요.',
-        trap:'형태가 없다고 비용으로 끝나는 게 아니라, 미래 경제적 효익이 있으면 무형자산이에요.' },
-      { id:'c3_r4', category:'asset', name:'소프트웨어', plain:'업무용 ERP·회계 프로그램', doc:'ERP 라이선스 계약서 #04', amount:2000000, zone:'재무팀 메인존', pos:[-2.8,-5.6],
-        clue:'1년 이상 회사 전체가 사용할 정품 ERP 회계 시스템을 200만 원에 구입했어요.',
-        hint:'눈에 안 보여도 장기간 회사 업무를 돕는 무형자산이에요.',
-        explain:'장기간 사용할 목적으로 구입·개발한 컴퓨터 프로그램을 "소프트웨어"라고 해요. 무형자산이에요.',
-        trap:'단순 월 구독 유지비는 비용(지급수수료)이지만, 영구·장기 라이선스 취득은 무형자산이에요.' },
-      { id:'c3_r5', category:'asset', name:'임차보증금', plain:'사무실 나올 때 돌려받을 돈', doc:'오피스 임대차계약서 #05', amount:5000000, zone:'라운지 & 팬트리', pos:[14.0,-5.8],
-        clue:'18층 사무실을 빌리며 건물주에게 맡겨 둔 보증금 500만 원. 계약이 끝나면 그대로 돌려받아요.',
-        hint:'월세처럼 사라지는 돈이 아니라, 나중에 꼭 돌려받을 내 돈이에요!',
-        explain:'건물·사무실을 빌리면서 계약 만료 시 반환받기로 하고 맡긴 돈을 "임차보증금"이라고 해요. 기타비유동자산이에요.',
-        trap:'매달 내는 월세(임차료)는 비용이지만, 맡겨 둔 보증금은 돌려받을 권리(자산)예요.' },
-      { id:'c3_r6', category:'liability', name:'사채', plain:'회사가 발행한 채권(빚)', doc:'회사채 발행 원부 #06', amount:3500000, zone:'임원·회의실', pos:[-9.8,-6.2],
-        clue:'대규모 설비 투자를 위해 GL기업이 일반 투자자들에게 채권을 발행해 빌린 350만 원이에요.',
-        hint:'만기일에 이자와 함께 원금을 꼭 돌려줘야 하는 장기 빚이에요.',
-        explain:'주식회사가 장기간 자금을 조달하기 위해 발행하는 채무를 "사채"라고 해요. 대표적인 비유동부채예요.',
-        trap:'이름에 "주식"이 아니라 "채(빚)"가 붙어요! 사채는 자본이 아니라 부채입니다.' },
-      { id:'c3_r7', category:'liability', name:'임대보증금', plain:'세입자에게 받아 둔 보증금', doc:'전대차 계약 보증금표 #07', amount:1500000, zone:'라운지 & 팬트리', pos:[10.8,-10.8],
-        clue:'회사 건물 일부를 카페에 빌려주면서 나중에 돌려줘야 할 보증금 150만 원을 받아 두었어요.',
-        hint:'계약이 끝나면 세입자에게 "돌려줘야 할" 돈이에요!',
-        explain:'임대인이 임차인으로부터 받아 보관하다 계약 종료 시 반환해야 하는 돈을 "임대보증금"이라고 해요. 비유동부채예요.',
-        trap:'임차보증금(내가 맡긴 돈 = 자산) vs 임대보증금(내가 받아 둔 돈 = 부채)!' },
-      { id:'c3_r8', category:'liability', name:'퇴직급여충당부채', plain:'직원 퇴직금 대비 적립 부채', doc:'퇴직급여 추계액 명세 #08', amount:2000000, zone:'재무팀 메인존', pos:[4.8,-5.8],
-        clue:'현재 직원 전원이 퇴직한다고 가정할 때 지급해야 할 퇴직금 200만 원을 장부에 미리 잡아 두었어요.',
-        hint:'미래에 직원들에게 지급해야 할 확정적 의무예요.',
-        explain:'임직원 퇴직 시 지급할 퇴직금을 미리 부채로 인식해 둔 계정을 "퇴직급여충당부채"라고 해요. 비유동부채예요.',
-        trap:'"충당부채"는 이름 그대로 미래에 나갈 의무이므로 부채에 속해요.' },
-      { id:'c3_r9', category:'liability', name:'미지급세금 (미지급법인세)', plain:'결산 후 낼 법인세', doc:'법인세 납부 예정서 #09', amount:1000000, zone:'금고·문서보관실', pos:[14.8,4.2],
-        clue:'올해 확정된 법인세 100만 원을 아직 세무서에 내지 않아 결산일에 잡아 둔 납부 예정액이에요.',
-        hint:'곧 세무서에 내야 할 의무(빚)예요!',
-        explain:'부과·확정되었지만 아직 납부하지 않은 법인세를 "미지급법인세(미지급세금)"라고 해요. 유동부채예요.',
-        trap:'이미 낸 세금은 비용(법인세비용), 아직 안 낸 세금은 부채(미지급법인세)예요.' },
-      { id:'c3_r10', category:'equity', name:'자본금', plain:'법정 기준 출자 원금', doc:'자본금 원장 확인서 #10', amount:8000000, zone:'금고·문서보관실', pos:[9.5,10.6],
-        clue:'GL기업의 설립·증자를 통해 공식 등기된 자본금 800만 원 원장 기록이에요.',
-        hint:'회사의 가장 든든한 자기자본 뿌리예요.',
-        explain:'발행주식 액면총액으로 표시되는 "자본금"은 모든 회계 거래의 출발점인 자본 계정이에요.',
-        trap:'자본금은 갚을 의무가 없는 주주들의 영구적 투자금이에요.' },
-      { id:'c3_r11', category:'equity', name:'감자차익', plain:'자본 줄이다 생긴 차익', doc:'자본감소 결산조서 #11', amount:1500000, zone:'영업·물류 데스크존', pos:[-9.2,10.6],
-        clue:'회사가 자본금을 줄이는 과정에서 주주에게 돌려준 돈보다 줄어든 자본금이 커서 150만 원 차익이 생겼어요.',
-        hint:'자본 거래에서 발생한 순수한 자본잉여금이에요.',
-        explain:'감자 시 감소한 자본금이 지급 대가보다 클 때 생기는 차액을 "감자차익"이라고 해요. 자본잉여금(자본)이에요.',
-        trap:'이름에 "차익"이 들어가도 영업 이익(수익)이 아니라 자본잉여금(자본)이에요!' },
-      { id:'c3_r12', category:'equity', name:'이익잉여금', plain:'누적된 영업 순이익', doc:'이익잉여금 처분계산서 #12', amount:2500000, zone:'영업·물류 데스크존', pos:[-15.2,10.2],
-        clue:'지난 3년간 회사가 열심히 벌어들여 배당하지 않고 사내에 쌓아 둔 순이익 250만 원이에요.',
-        hint:'회사가 스스로 벌어 모은 순수 자기자본이에요.',
-        explain:'영업활동으로 획득한 이익 중 사외로 유출되지 않고 내부에 유보된 금액이 "이익잉여금(자본)"이에요.',
-        trap:'자본금(주주가 넣은 돈)과 이익잉여금(회사가 번 돈)을 모두 합해야 진짜 자본 총계가 돼요.' },
+      { id:'c3_r1', category:'asset', mode:'journal', name:'업무용 트럭 혼합 구입', plain:'차량운반구 450만 원 구입', doc:'차량 매매계약서 #01', amount:4500000, zone:'영업·물류 데스크존', pos:[-14.0,5.2],
+        clue:'배송용 1톤 트럭 450만 원을 사고, 150만 원은 보통예금에서 이체하고 300만 원은 6개월 뒤 주기로 했어요.',
+        hint:'차변: 차량운반구 / 대변: 보통예금 + 미지급금!',
+        optionsDebit:['차량운반구','상품','보통예금','미지급금'],
+        optionsCredit:['보통예금','미지급금','외상매입금','차량운반구'],
+        ansDebit:['차량운반구'], ansCredit:['보통예금','미지급금'],
+        explain:'(차) 차량운반구 450만 / (대) 보통예금 150만, 미지급금 300만. 상품이 아닌 자산 미결제는 미지급금이에요.',
+        trap:'상품 외상(외상매입금)과 차량·비품 외상(미지급금)을 꼭 구분하세요!' },
+      { id:'c3_r2', category:'asset', mode:'journal', name:'특허권 현금 취득', plain:'독점 기술 특허권 250만 원', doc:'특허 등록 영수증 #02', amount:2500000, zone:'금고·문서보관실', pos:[14.2,8.8],
+        clue:'텀블러 뚜껑 신기술 특허권을 250만 원에 취득하고 당좌수표를 발행해 지급했어요.',
+        hint:'무형자산(특허권)이 늘고 당좌예금이 줄어요!',
+        optionsDebit:['특허권','지급수수료','당좌예금','외상매출금'],
+        optionsCredit:['당좌예금','미지급금','특허권','자본금'],
+        ansDebit:['특허권'], ansCredit:['당좌예금'],
+        explain:'(차) 특허권 250만 / (대) 당좌예금 250만. 독점 권리는 무형자산이에요.',
+        trap:'당좌수표를 발행하면 현금이 아니라 "당좌예금"이 감소해요.' },
+      { id:'c3_r3', category:'asset', mode:'journal', name:'ERP 소프트웨어 구입', plain:'업무용 ERP 200만 원(카드)', doc:'라이선스 계약서 #03', amount:2000000, zone:'재무팀 메인존', pos:[-2.8,-5.6],
+        clue:'장기간 사용할 회계 ERP 소프트웨어 200만 원을 구입하고 법인카드로 결제했어요.',
+        hint:'차변은 무형자산(소프트웨어), 대변은 카드 미결제(미지급금)!',
+        optionsDebit:['소프트웨어','비품','미지급금','외상매입금'],
+        optionsCredit:['미지급금','보통예금','소프트웨어','선수금'],
+        ansDebit:['소프트웨어'], ansCredit:['미지급금'],
+        explain:'(차) 소프트웨어 200만 / (대) 미지급금 200만.',
+        trap:'법인카드 결제 시 결제일 전까지는 미지급금(부채)으로 기록해요.' },
+      { id:'c3_r4', category:'asset', mode:'journal', name:'사무실 임차보증금 지급', plain:'보증금 500만 원 계좌이체', doc:'임대차계약서 #04', amount:5000000, zone:'라운지 & 팬트리', pos:[14.0,-5.8],
+        clue:'18층 사무실을 새로 계약하며 돌려받을 임차보증금 500만 원을 보통예금에서 이체했어요.',
+        hint:'돌려받을 권리(임차보증금)가 늘고 보통예금이 줄어요!',
+        optionsDebit:['임차보증금','임대보증금','임차료','보통예금'],
+        optionsCredit:['보통예금','임대보증금','미지급금','임차보증금'],
+        ansDebit:['임차보증금'], ansCredit:['보통예금'],
+        explain:'(차) 임차보증금 500만 / (대) 보통예금 500만.',
+        trap:'월세(임차료)는 비용이지만 보증금(임차보증금)은 자산이에요!' },
+      { id:'c3_r5', category:'liability', mode:'journal', name:'임대보증금 수령', plain:'세입자 보증금 150만 원 입금', doc:'전대차 계약서 #05', amount:1500000, zone:'라운지 & 팬트리', pos:[10.8,-10.8],
+        clue:'회사 카페 공간을 임대해 주고 세입자에게 보증금 150만 원을 보통예금으로 받았어요.',
+        hint:'통장 돈(보통예금)이 늘고, 나중에 돌려줄 빚(임대보증금)이 생겨요!',
+        optionsDebit:['보통예금','임대보증금','임차보증금','현금'],
+        optionsCredit:['임대보증금','임차보증금','보통예금','선수금'],
+        ansDebit:['보통예금'], ansCredit:['임대보증금'],
+        explain:'(차) 보통예금 150만 / (대) 임대보증금 150만.',
+        trap:'임차(빌림=자산) vs 임대(빌려줌=부채) 꼭 구별하세요!' },
+      { id:'c3_r6', category:'liability', mode:'journal', name:'사채 액면 발행', plain:'회사채 350만 원 발행 입금', doc:'사채 발행 원부 #06', amount:3500000, zone:'임원·회의실', pos:[-9.8,-6.2],
+        clue:'설비 투자를 위해 액면가 350만 원 사채를 발행하고 전액 보통예금에 입금되었어요.',
+        hint:'차변은 보통예금, 대변은 비유동부채인 사채!',
+        optionsDebit:['보통예금','사채','자본금','단기차입금'],
+        optionsCredit:['사채','자본금','보통예금','주식발행초과금'],
+        ansDebit:['보통예금'], ansCredit:['사채'],
+        explain:'(차) 보통예금 350만 / (대) 사채 350만.',
+        trap:'사채는 이름 그대로 채권(빚)이므로 자본이 아니라 부채예요.' },
+      { id:'c3_r7', category:'asset', mode:'journal', name:'상품 혼합 매출', plain:'텀블러 300만(현금100·어음200)', doc:'매출 명세서 #07', amount:3000000, zone:'영업·물류 데스크존', pos:[-15.2,10.2],
+        clue:'상품 300만 원을 팔고 100만 원은 현금, 200만 원은 전자 약속어음으로 받았어요.',
+        hint:'차변 2개(현금 + 받을어음) / 대변 1개(상품매출)!',
+        optionsDebit:['현금','받을어음','지급어음','외상매입금'],
+        optionsCredit:['상품매출','받을어음','현금','선수금'],
+        ansDebit:['현금','받을어음'], ansCredit:['상품매출'],
+        explain:'(차) 현금 100만, 받을어음 200만 / (대) 상품매출 300만.',
+        trap:'상품 매출 시 받은 어음은 받을어음(자산)이에요.' },
+      { id:'c3_r8', category:'liability', mode:'journal', name:'퇴직급여충당부채 설정', plain:'연말 퇴직금 200만 원 반영', doc:'퇴직급여 추계표 #08', amount:2000000, zone:'재무팀 메인존', pos:[4.8,-5.8],
+        clue:'결산일에 직원 퇴직급여 추계액 증가분 200만 원을 비용과 부채로 반영했어요.',
+        hint:'차변은 비용(퇴직급여), 대변은 부채(퇴직급여충당부채)!',
+        optionsDebit:['퇴직급여','퇴직급여충당부채','급여','미지급금'],
+        optionsCredit:['퇴직급여충당부채','보통예금','미지급비용','자본금'],
+        ansDebit:['퇴직급여'], ansCredit:['퇴직급여충당부채'],
+        explain:'(차) 퇴직급여 200만 / (대) 퇴직급여충당부채 200만.',
+        trap:'충당부채를 설정할 때 대변은 부채, 차변은 비용(퇴직급여)이에요.' },
+      { id:'c3_r9', category:'liability', mode:'journal', name:'법인세 미지급 계상', plain:'법인세 100만 원 미납', doc:'법인세 예정표 #09', amount:1000000, zone:'금고·문서보관실', pos:[14.8,4.2],
+        clue:'올해 확정된 법인세 100만 원을 아직 세무서에 납부하지 않고 결산일에 계상했어요.',
+        hint:'차변은 법인세비용, 대변은 미지급세금(미지급법인세)!',
+        optionsDebit:['법인세비용','미지급세금','선납세금','예수금'],
+        optionsCredit:['미지급세금','보통예금','법인세비용','자본금'],
+        ansDebit:['법인세비용'], ansCredit:['미지급세금'],
+        explain:'(차) 법인세비용 100만 / (대) 미지급세금 100만.',
+        trap:'아직 안 낸 세금은 부채(미지급세금)로 처리해요.' },
+      { id:'c3_r10', category:'asset', mode:'journal', name:'토지 혼합 매입', plain:'창고 부지 600만(예금400·대출200)', doc:'등기 권리증 #10', amount:6000000, zone:'임원·회의실', pos:[-14.2,-12.0],
+        clue:'영업용 토지 600만 원을 사며 400만 원은 보통예금으로, 200만 원은 장기차입금으로 조달했어요.',
+        hint:'차변: 토지 / 대변: 보통예금 + 장기차입금!',
+        optionsDebit:['토지','투자부동산','보통예금','장기차입금'],
+        optionsCredit:['보통예금','장기차입금','토지','단기대여금'],
+        ansDebit:['토지'], ansCredit:['보통예금','장기차입금'],
+        explain:'(차) 토지 600만 / (대) 보통예금 400만, 장기차입금 200만.',
+        trap:'직접 영업용으로 쓸 땅은 투자부동산이 아닌 유형자산 "토지"예요.' },
+      { id:'c3_r11', category:'equity', mode:'journal', name:'신주 할증 발행', plain:'액면 100만·발행 150만', doc:'증자 납입표 #11', amount:1500000, zone:'금고·문서보관실', pos:[9.5,10.6],
+        clue:'액면총액 100만 원의 주식을 150만 원에 발행하고 전액 보통예금으로 받았어요.',
+        hint:'차변: 보통예금 / 대변: 자본금 + 주식발행초과금!',
+        optionsDebit:['보통예금','자본금','주식발행초과금','이익잉여금'],
+        optionsCredit:['자본금','주식발행초과금','사채','단기차입금'],
+        ansDebit:['보통예금'], ansCredit:['자본금','주식발행초과금'],
+        explain:'(차) 보통예금 150만 / (대) 자본금 100만, 주식발행초과금 50만.',
+        trap:'자본금은 항상 액면가액으로만 기록한다는 대원칙을 기억하세요!' },
+      { id:'c3_r12', category:'equity', mode:'journal', name:'감자차익 발생', plain:'자본금 200만 소각(지급 150만)', doc:'감자 결산조서 #12', amount:2000000, zone:'영업·물류 데스크존', pos:[-9.2,10.6],
+        clue:'자본금 200만 원을 줄이며 주주에게 보통예금 150만 원만 지급했어요.',
+        hint:'차변: 자본금 / 대변: 보통예금 + 감자차익!',
+        optionsDebit:['자본금','감자차익','보통예금','이익잉여금'],
+        optionsCredit:['보통예금','감자차익','자본금','미지급금'],
+        ansDebit:['자본금'], ansCredit:['보통예금','감자차익'],
+        explain:'(차) 자본금 200만 / (대) 보통예금 150만, 감자차익 50만.',
+        trap:'감자차익은 수익이 아닌 자본잉여금(자본)이에요.' },
     ]
   },
 
-  // CH.4 — 결산정리 & 평가계정 (자산 18,000,000 = 부채 7,000,000 + 자본 11,000,000)
+  // CH.4 — 결산정리 & 경과계정 (전산회계 초입 분개)
   {
-    id: 4, code: 'CH.4', title: '결산정리·경과', level: '중상급 · 전산회계 초입',
-    shortDesc: '선급비용·선수수익·미지급비용·자기주식 등 12장',
+    id: 4, code: 'CH.4', title: '결산정리 분개', level: '중상급 · 결산 실무',
+    mode: 'journal',
+    shortDesc: '선급비용·선수수익·미수수익·미지급비용 등 결산정리 분개 12장',
     assetTotal: 18000000, liabTotal: 7000000, equityTotal: 11000000,
     assetCount: 5, liabCount: 4, equityCount: 3,
-    intro: 'CH.4는 전산회계 시험에 단골로 나오는 결산정리(선급비용·선수수익·미수수익·미지급비용) 12장이에요!',
-    finale: '와, {name}님! 결산정리 4대 천왕까지 완벽히 끝내셨어요! 이제 대망의 CH.5 전산회계 2급 실전이에요!',
+    intro: 'CH.4는 결산일 12월 31일! 선급비용·선수수익·미수수익·미지급비용 분개를 완성해 보세요!',
+    finale: '대단해요 {name}님! 결산정리 분개를 완벽히 해냈어요. 이제 최종 관문 CH.5 전산회계 2급 실전이에요!',
     receipts: [
-      { id:'c4_r1', category:'asset', name:'선급비용', plain:'내년치 보험료 미리 낸 돈', doc:'결산정리 분개장 #01', amount:1200000, zone:'재무팀 메인존', pos:[-2.8,-5.6],
-        clue:'1년치 화재보험료 중 내년(차기)에 해당하는 6개월치 120만 원을 올해 미리 납부해 두었어요.',
-        hint:'내년치 혜택을 미리 사 두었으니 아직 살아 있는 자산이에요!',
-        explain:'이미 지급했지만 차기 이후 기간에 속하는 비용을 결산 시 "선급비용"으로 이연해요. 유동자산이에요.',
-        trap:'"비용"이라는 글자가 붙어도 결산정리 계정인 선급비용은 엄연한 자산이에요!' },
-      { id:'c4_r2', category:'asset', name:'미수수익', plain:'아직 못 받은 이자 수익', doc:'정기예금 이자 결산표 #02', amount:800000, zone:'금고·문서보관실', pos:[14.2,8.8],
-        clue:'은행 정기예금에서 올해 이미 발생한 이자 80만 원인데, 만기일이 내년이라 아직 통장에 안 들어왔어요.',
-        hint:'올해 이미 벌어들여 앞으로 받을 권리가 생긴 돈이에요!',
-        explain:'당기에 속하는 수익이지만 아직 현금으로 받지 못한 금액을 "미수수익"이라고 해요. 유동자산이에요.',
-        trap:'미수수익("수익" 글자) = 자산! 글자 끝말에 속지 말고 "미수(못 받아서 받을 권리)"를 보세요.' },
-      { id:'c4_r3', category:'asset', name:'단기매매증권', plain:'단기 시세차익용 상장주식', doc:'증권사 잔고평가표 #03', amount:5000000, zone:'임원·회의실', pos:[-14.2,-12.0],
-        clue:'단기적인 시세차익을 목적으로 코스피 상장주식을 500만 원에 매입해 보유 중이에요.',
-        hint:'언제든 시장에 팔아 현금화할 수 있는 금융 재산이에요.',
-        explain:'단기간 내 매매차익을 목적으로 보유한 유가증권을 "단기매매증권"이라고 해요. 유동자산이에요.',
-        trap:'결산 시 공정가치(시가)로 평가하며, 차액은 당기손익(단기매매증권평가손익)에 반영해요.' },
-      { id:'c4_r4', category:'asset', name:'매출채권 (외상매출금)', plain:'거래처로부터 받을 판매대금', doc:'채권 잔액 조회서 #04', amount:6000000, zone:'영업·물류 데스크존', pos:[-14.0,5.2],
-        clue:'주요 거래처 3곳에 외상으로 납품한 상품 대금 합계 600만 원. 회수 예정일 확정!',
-        hint:'영업활동에서 발생한 대표적인 받을 권리예요.',
-        explain:'외상매출금과 받을어음을 합쳐 재무상태표에 "매출채권"으로 통합 표시하기도 해요. 대표 유동자산이에요.',
-        trap:'회수 불능에 대비해 대손충당금(자산 차감 계정)을 설정해 순액으로 표시해요.' },
-      { id:'c4_r5', category:'asset', name:'건설중인자산', plain:'공사 중인 새 물류센터', doc:'공사 기성고 확인서 #05', amount:5000000, zone:'영업·물류 데스크존', pos:[-9.2,10.6],
-        clue:'신축 물류센터가 아직 완공 전이지만, 현재까지 공사비 500만 원을 지급했어요.',
-        hint:'완공되면 건물이 될 유형자산 임시 계정이에요.',
-        explain:'건물·기계장치를 제작·건설하는 동안 투입된 비용을 모아 두는 계정이 "건설중인자산(유형자산)"이에요.',
-        trap:'아직 완공되지 않아 사용 전이므로 감가상각을 하지 않는 유형자산이에요!' },
-      { id:'c4_r6', category:'liability', name:'선수수익', plain:'미리 받아 둔 내년치 임대료', doc:'임대료 결산정리표 #06', amount:1500000, zone:'라운지 & 팬트리', pos:[14.0,-5.8],
-        clue:'내년 1분기 건물 임대료 150만 원을 세입자에게서 올해 미리 입금받아 두었어요.',
-        hint:'내년까지 사무실을 빌려줘야 할 숙제가 남아 있어요!',
-        explain:'당기에 현금으로 받았지만 차기 이후에 속하는 수익을 결산 시 "선수수익"으로 이연해요. 유동부채예요.',
-        trap:'끝말이 "수익"이어도 미리 받은 숙제이므로 반드시 부채(선수수익)예요!' },
-      { id:'c4_r7', category:'liability', name:'미지급비용', plain:'올해 발생했지만 안 준 월급', doc:'급여·이자 미지급명세 #07', amount:1800000, zone:'재무팀 메인존', pos:[4.8,-5.8],
-        clue:'12월 말일까지 일한 직원 급여와 대출이자 180만 원이 내년 1월 5일에 출금될 예정이에요.',
-        hint:'올해 이미 쓴 비용인데 아직 지급하지 못한 의무예요.',
-        explain:'당기에 발생한 비용 중 아직 지급하지 않은 금액을 "미지급비용"이라고 해요. 유동부채예요.',
-        trap:'미지급비용("비용" 글자) = 부채! 발생주의에 따라 올해 장부에 반드시 부채로 잡아요.' },
-      { id:'c4_r8', category:'liability', name:'유동성장기부채', plain:'만기 1년 안으로 다가온 빚', doc:'장기차입금 만기전환표 #08', amount:2500000, zone:'임원·회의실', pos:[-9.8,-6.2],
-        clue:'원래 3년짜리 장기차입금이었는데, 이제 만기가 8개월밖에 안 남아 유동부채로 옮겼어요.',
-        hint:'1년 안에 갚아야 할 빚으로 재분류된 부채예요.',
-        explain:'장기차입금이나 사채 중 보고기간종료일로부터 1년 이내 만기가 도래하는 금액을 "유동성장기부채(유동부채)"로 대체해요.',
-        trap:'부채 총액은 그대로지만 비유동부채 → 유동부채로 자리만 이동하는 결산 단골 분개예요!' },
-      { id:'c4_r9', category:'liability', name:'부가세예수금', plain:'손님에게 대신 받아 둔 부가세', doc:'부가가치세 매출세액표 #09', amount:1200000, zone:'라운지 & 팬트리', pos:[10.8,-10.8],
-        clue:'매출 시 고객에게 물건값의 10%로 받아 둔 부가가치세 120만 원. 신고 기간에 국세청에 낼 돈이에요.',
-        hint:'회사 매출이 아니라 국세청에 납부할 임시 보관금이에요.',
-        explain:'매출 거래 시 거래처로부터 징수한 부가가치세를 "부가세예수금"이라고 해요. 유동부채예요.',
-        trap:'부가세대급금(먼저 낸 세금 = 자산)과 부가세예수금(받아 둔 세금 = 부채)을 꼭 짝지어 외우세요!' },
-      { id:'c4_r10', category:'equity', name:'자본금', plain:'발행주식 액면총액', doc:'자본 원장 결산서 #10', amount:7000000, zone:'금고·문서보관실', pos:[9.5,10.6],
-        clue:'보통주 1,400주(액면가 5,000원)의 공식 자본금 700만 원 결산 확인서예요.',
-        hint:'회사 설립과 증자의 중심이 되는 자본 계정이에요.',
-        explain:'회사가 발행한 주식의 액면가 총액을 "자본금"으로 표시하며 자본의 핵심 구성요소예요.',
-        trap:'자본 항목은 자본금 → 자본잉여금 → 자본조정 → 기타포괄손익누계액 → 이익잉여금 순으로 분류해요.' },
-      { id:'c4_r11', category:'equity', name:'기타포괄손익누계액', plain:'아직 안 판 장기주식 평가차익', doc:'매도가능증권 평가표 #11', amount:2200000, zone:'금고·문서보관실', pos:[14.8,4.2],
-        clue:'장기 보유 중인 매도가능증권의 시가가 올라 평가이익 220만 원이 발생했어요.',
-        hint:'당기순이익이 아닌 자본 항목으로 따로 모아 두는 평가차익이에요.',
-        explain:'매도가능증권평가이익 등 미실현 손익은 손익계산서가 아닌 "기타포괄손익누계액(자본)"에 기록해요.',
-        trap:'단기매매증권평가이익(수익) vs 매도가능증권평가이익(기타포괄손익누계액 = 자본)!' },
-      { id:'c4_r12', category:'equity', name:'미처분이익잉여금', plain:'아직 배당 안 한 당기·전기 이익', doc:'잉여금 처분전 결산서 #12', amount:1800000, zone:'영업·물류 데스크존', pos:[-15.2,10.2],
-        clue:'주주총회 처분을 기다리며 장부에 남아 있는 순이익 누적액 180만 원이에요.',
-        hint:'회사의 영업 성과가 쌓여 만들어진 자본이에요.',
-        explain:'영업으로 벌어들여 아직 용도가 정해지지 않은 이익을 "미처분이익잉여금(자본)"이라고 해요.',
-        trap:'결산 시 손익계정의 당기순이익이 최종적으로 이익잉여금(자본)으로 흘러 들어가요.' },
+      { id:'c4_r1', category:'asset', mode:'journal', name:'보험료 미경과분 이연', plain:'내년치 보험료 120만 원', doc:'결산분개장 #01', amount:1200000, zone:'재무팀 메인존', pos:[-2.8,-5.6],
+        clue:'올해 비용(보험료)으로 처리한 금액 중 내년치 120만 원을 자산으로 돌려놓으려고 해요.',
+        hint:'차변은 선급비용(자산), 대변은 보험료(비용 취소)!',
+        optionsDebit:['선급비용','미수수익','보험료','선수수익'],
+        optionsCredit:['보험료','보통예금','선급비용','미지급비용'],
+        ansDebit:['선급비용'], ansCredit:['보험료'],
+        explain:'(차) 선급비용 120만 / (대) 보험료 120만. 차기분 비용을 자산으로 이연해요.',
+        trap:'비용을 줄일 땐 대변에 비용 계정(보험료)을 적어요.' },
+      { id:'c4_r2', category:'asset', mode:'journal', name:'미수이자 결산 계상', plain:'올해 발생 이자 80만 원 미수', doc:'이자 결산표 #02', amount:800000, zone:'금고·문서보관실', pos:[14.2,8.8],
+        clue:'정기예금에서 올해 이미 발생한 이자 80만 원이지만 내년 만기에 받을 예정이에요.',
+        hint:'차변은 미수수익(자산), 대변은 이자수익(수익)!',
+        optionsDebit:['미수수익','선급비용','이자수익','선수수익'],
+        optionsCredit:['이자수익','보통예금','미수수익','미지급비용'],
+        ansDebit:['미수수익'], ansCredit:['이자수익'],
+        explain:'(차) 미수수익 80만 / (대) 이자수익 80만.',
+        trap:'미수수익은 이름에 "수익"이 있어도 자산이에요!' },
+      { id:'c4_r3', category:'liability', mode:'journal', name:'임대료 선수분 이연', plain:'내년치 임대료 150만 원 미리 받음', doc:'임대 결산표 #03', amount:1500000, zone:'라운지 & 팬트리', pos:[14.0,-5.8],
+        clue:'이미 임대료(수익)로 잡은 금액 중 내년 1분기분 150만 원을 부채로 이연해요.',
+        hint:'차변은 임대료(수익 취소), 대변은 선수수익(부채)!',
+        optionsDebit:['임대료','선수수익','선급비용','미수수익'],
+        optionsCredit:['선수수익','임대료','보통예금','미지급비용'],
+        ansDebit:['임대료'], ansCredit:['선수수익'],
+        explain:'(차) 임대료 150만 / (대) 선수수익 150만.',
+        trap:'선수수익은 이름에 "수익"이 있어도 부채예요!' },
+      { id:'c4_r4', category:'liability', mode:'journal', name:'이자비용 미지급 계상', plain:'올해 발생 이자 180만 원 미지급', doc:'이자 미지급명세 #04', amount:1800000, zone:'재무팀 메인존', pos:[4.8,-5.8],
+        clue:'올해 이미 발생한 대출이자 180만 원인데 내년 1월에 출금될 예정이에요.',
+        hint:'차변은 이자비용(비용), 대변은 미지급비용(부채)!',
+        optionsDebit:['이자비용','미지급비용','선급비용','급여'],
+        optionsCredit:['미지급비용','보통예금','이자비용','선수수익'],
+        ansDebit:['이자비용'], ansCredit:['미지급비용'],
+        explain:'(차) 이자비용 180만 / (대) 미지급비용 180만.',
+        trap:'미지급비용은 이름에 "비용"이 있어도 부채예요!' },
+      { id:'c4_r5', category:'asset', mode:'journal', name:'단기매매증권 평가이익', plain:'상장주식 시가 상승 50만 원', doc:'증권 평가표 #05', amount:500000, zone:'임원·회의실', pos:[-14.2,-12.0],
+        clue:'결산일 현재 보유 중인 단기매매증권의 시가가 장부가보다 50만 원 올랐어요.',
+        hint:'차변은 단기매매증권(자산), 대변은 단기매매증권평가이익(수익)!',
+        optionsDebit:['단기매매증권','매도가능증권','보통예금','자본금'],
+        optionsCredit:['단기매매증권평가이익','기타포괄손익누계액','이자수익','단기매매증권'],
+        ansDebit:['단기매매증권'], ansCredit:['단기매매증권평가이익'],
+        explain:'(차) 단기매매증권 50만 / (대) 단기매매증권평가이익 50만.',
+        trap:'단기매매증권평가이익은 당기순이익(수익)으로 반영해요.' },
+      { id:'c4_r6', category:'equity', mode:'journal', name:'매도가능증권 평가이익', plain:'장기보유 주식 상승 220만 원', doc:'장기증권 평가 #06', amount:2200000, zone:'금고·문서보관실', pos:[14.8,4.2],
+        clue:'장기 보유 중인 매도가능증권의 시가가 220만 원 상승했어요.',
+        hint:'대변은 자본(기타포괄손익누계액)인 매도가능증권평가이익!',
+        optionsDebit:['매도가능증권','단기매매증권','이익잉여금','보통예금'],
+        optionsCredit:['매도가능증권평가이익','단기매매증권평가이익','이자수익','미지급금'],
+        ansDebit:['매도가능증권'], ansCredit:['매도가능증권평가이익'],
+        explain:'(차) 매도가능증권 220만 / (대) 매도가능증권평가이익(자본) 220만.',
+        trap:'단기 vs 매도가능! 매도가능증권평가이익은 수익이 아닌 자본(기타포괄손익누계액)이에요.' },
+      { id:'c4_r7', category:'liability', mode:'journal', name:'유동성장기부채 대체', plain:'만기 8개월 남은 대출 250만 원', doc:'만기 전환표 #07', amount:2500000, zone:'임원·회의실', pos:[-9.8,-6.2],
+        clue:'3년짜리 장기차입금 250만 원의 만기가 이제 8개월밖에 안 남았어요.',
+        hint:'차변은 장기차입금 감소, 대변은 유동성장기부채 증가!',
+        optionsDebit:['장기차입금','유동성장기부채','단기차입금','보통예금'],
+        optionsCredit:['유동성장기부채','장기차입금','보통예금','미지급금'],
+        ansDebit:['장기차입금'], ansCredit:['유동성장기부채'],
+        explain:'(차) 장기차입금 250만 / (대) 유동성장기부채 250만.',
+        trap:'비유동부채가 유동부채로 자리만 바뀌는 결산 필수 분개예요.' },
+      { id:'c4_r8', category:'asset', mode:'journal', name:'감가상각비 결산 계상', plain:'비품 감가상각 60만 원', doc:'상각 명세서 #08', amount:600000, zone:'영업·물류 데스크존', pos:[-14.0,5.2],
+        clue:'올해 업무용 비품의 가치 감소분 60만 원을 간접법으로 상각해요.',
+        hint:'차변은 감가상각비, 대변은 감가상각누계액(자산 차감)!',
+        optionsDebit:['감가상각비','비품','감가상각누계액','미지급비용'],
+        optionsCredit:['감가상각누계액','비품','보통예금','이익잉여금'],
+        ansDebit:['감가상각비'], ansCredit:['감가상각누계액'],
+        explain:'(차) 감가상각비 60만 / (대) 감가상각누계액 60만.',
+        trap:'간접법에서는 비품을 직접 줄이지 않고 감가상각누계액을 써요!' },
+      { id:'c4_r9', category:'asset', mode:'journal', name:'건설중인자산 건물 대체', plain:'신축 물류센터 500만 원 완공', doc:'준공 확인서 #09', amount:5000000, zone:'영업·물류 데스크존', pos:[-9.2,10.6],
+        clue:'그동안 공사 중이던 물류센터(건설중인자산) 500만 원이 드디어 완공되었어요!',
+        hint:'차변은 건물(증가), 대변은 건설중인자산(감소)!',
+        optionsDebit:['건물','건설중인자산','토지','보통예금'],
+        optionsCredit:['건설중인자산','건물','미지급금','자본금'],
+        ansDebit:['건물'], ansCredit:['건설중인자산'],
+        explain:'(차) 건물 500만 / (대) 건설중인자산 500만.',
+        trap:'완공되는 시점부터 건물의 감가상각이 시작돼요.' },
+      { id:'c4_r10', category:'liability', mode:'journal', name:'부가세예수금 상계 정산', plain:'매출세액 120만·매입세액 80만', doc:'부가세 신고서 #10', amount:1200000, zone:'라운지 & 팬트리', pos:[10.8,-10.8],
+        clue:'부가세예수금 120만 원과 부가세대급금 80만 원을 상계하고, 낼 세금 40만 원을 확정했어요.',
+        hint:'차변: 부가세예수금 / 대변: 부가세대급금 + 미지급세금!',
+        optionsDebit:['부가세예수금','부가세대급금','미지급세금','보통예금'],
+        optionsCredit:['부가세대급금','미지급세금','부가세예수금','현금'],
+        ansDebit:['부가세예수금'], ansCredit:['부가세대급금','미지급세금'],
+        explain:'(차) 부가세예수금 120만 / (대) 부가세대급금 80만, 미지급세금 40만.',
+        trap:'부가세 마감 분개는 전산회계 단골 1순위 문제예요!' },
+      { id:'c4_r11', category:'asset', mode:'journal', name:'대손충당금 보충 설정', plain:'대손상각비 30만 원 추가', doc:'대손 추산표 #11', amount:300000, zone:'금고·문서보관실', pos:[9.5,10.6],
+        clue:'외상매출금에 대해 올해 추가로 필요한 대손충당금 30만 원을 보충법으로 설정해요.',
+        hint:'차변은 대손상각비, 대변은 대손충당금!',
+        optionsDebit:['대손상각비','대손충당금','외상매출금','이자비용'],
+        optionsCredit:['대손충당금','외상매출금','대손상각비','미지급금'],
+        ansDebit:['대손상각비'], ansCredit:['대손충당금'],
+        explain:'(차) 대손상각비 30만 / (대) 대손충당금 30만.',
+        trap:'기존 대손충당금 잔액을 뺀 "부족액"만큼만 보충해요!' },
+      { id:'c4_r12', category:'equity', mode:'journal', name:'이익잉여금 이익준비금 적립', plain:'현금배당액의 10% 적립', doc:'처분계산서 #12', amount:500000, zone:'영업·물류 데스크존', pos:[-15.2,10.2],
+        clue:'미처분이익잉여금 중 50만 원을 상법상 의무인 이익준비금으로 적립했어요.',
+        hint:'차변은 미처분이익잉여금 감소, 대변은 이익준비금 증가!',
+        optionsDebit:['미처분이익잉여금','이익준비금','자본금','미지급배당금'],
+        optionsCredit:['이익준비금','미처분이익잉여금','보통예금','미지급금'],
+        ansDebit:['미처분이익잉여금'], ansCredit:['이익준비금'],
+        explain:'(차) 미처분이익잉여금 50만 / (대) 이익준비금 50만.',
+        trap:'둘 다 자본(이익잉여금) 안에서 이름만 옮기는 거래예요.' },
     ]
   },
 
-  // CH.5 — 전산회계 2급 실전! (자산 25,000,000 = 부채 10,000,000 + 자본 15,000,000)
+  // CH.5 — 전산회계 2급 실전 복합분개!
   {
-    id: 5, code: 'CH.5', title: '전산회계 2급', level: '최종 보스 · 자격증 실전',
-    shortDesc: '전산회계 2급 빈출 함정·계정과목 총정리 12장',
+    id: 5, code: 'CH.5', title: '전산회계 2급', level: '2급 기출 · 24풀 랜덤',
+    mode: 'journal', drawCount: 15,
+    shortDesc: '전산회계 2급 기출 핵심 24문항 풀에서 매번 15문항 랜덤 출제!',
     assetTotal: 25000000, liabTotal: 10000000, equityTotal: 15000000,
     assetCount: 5, liabCount: 4, equityCount: 3,
-    intro: '마지막 CH.5 전산회계 2급 실전이에요, {name}님! 빈출 함정 계정과목 12장을 모두 정복해 보세요!',
-    finale: '축하합니다 {name}님! CH.1~CH.5 전산회계 2급 실전까지 모두 마스터하신 진정한 회계 챔피언입니다!',
+    intro: '드디어 최종 보스 CH.5 전산회계 2급 실전! 24문항 풀에서 뽑힌 15장을 모두 정복해 보세요!',
+    finale: '축하합니다 {name}님! CH.1 입문부터 CH.5 전산회계 2급 복합분개까지 완벽히 정복하셨습니다! 🏆',
     receipts: [
-      { id:'c5_r1', category:'asset', name:'현금성자산', plain:'만기 3개월 이내 단기금융상품', doc:'전산회계2급 기출 #01', amount:4000000, zone:'재무팀 메인존', pos:[-2.8,-5.6],
-        clue:'취득 당시 만기가 90일 이내이며 이자율 변동 위험이 거의 없는 금융상품 400만 원이에요.',
-        hint:'큰 거래비용 없이 현금 전환이 쉬운 유동자산이에요!',
-        explain:'취득 당시 만기 3개월 이내인 채권·단기금융상품은 "현금및현금성자산"으로 분류해요. 전산회계 2급 핵심 이론이에요.',
-        trap:'"결산일" 기준이 아니라 반드시 "취득 당시" 만기 3개월 이내여야 현금성자산이에요!' },
-      { id:'c5_r2', category:'asset', name:'부가세대급금', plain:'물건 살 때 먼저 낸 부가세', doc:'세금계산서 매입세액 #02', amount:1000000, zone:'영업·물류 데스크존', pos:[-14.0,5.2],
-        clue:'상품 1,000만 원어치를 사면서 거래처에 부가가치세 10%인 100만 원을 함께 지급했어요.',
-        hint:'나중에 매출세액에서 빼거나 돌려받을 수 있는 권리예요!',
-        explain:'매입 시 지급한 부가가치세는 나중에 공제받을 권리이므로 "부가세대급금(유동자산)"으로 처리해요.',
-        trap:'부가세대급금 = 자산(받을·뺄 권리), 부가세예수금 = 부채(낼 의무)! 2급 빈출 1순위예요.' },
-      { id:'c5_r3', category:'asset', name:'전도금 (가불금)', plain:'출장·부서에 미리 준 임시돈', doc:'지방 출장비 가불증 #03', amount:1500000, zone:'라운지 & 팬트리', pos:[14.0,-5.8],
-        clue:'영업부 직원이 부산 출장을 떠나며 숙박·교통비로 사용할 150만 원을 먼저 받아 갔어요. 돌아오면 정산해요.',
-        hint:'아직 영수증이 안 들어와 임시로 기록해 둔 자산이에요.',
-        explain:'현장·출장 담당자에게 경비를 미리 지급하고 추후 정산받는 돈을 "가지급금/전도금(유동자산)"으로 처리해요.',
-        trap:'가지급금은 임시 자산, 가수금(내용 불명 입금)은 임시 부채로 구별하세요!' },
-      { id:'c5_r4', category:'asset', name:'대손충당금 설정 전 매출채권', plain:'회수 예정 외상매출금 총액', doc:'연말 채권 연령분석표 #04', amount:10500000, zone:'금고·문서보관실', pos:[14.2,8.8],
-        clue:'상품을 외상으로 매출해 발생한 채권 잔액 1,050만 원. 연말에 대손율 1%를 적용해 보충할 예정이에요.',
-        hint:'미래에 현금으로 회수될 영업상 채권이에요.',
-        explain:'외상매출금·받을어음은 "매출채권(유동자산)"이며, 대손충당금은 자산에서 차감하는 평가계정이에요.',
-        trap:'결산 시 대손충당금이 이미 남아 있다면 "필요액 - 기존 잔액"만큼만 추가(보충법)로 설정해요!' },
-      { id:'c5_r5', category:'asset', name:'투자부동산', plain:'시세차익·임대 목적 보유 건물', doc:'임대용 상가 등기부 #05', amount:8000000, zone:'임원·회의실', pos:[-14.2,-12.0],
-        clue:'우리 회사가 직접 쓰지 않고, 임대수익과 시세차익을 노려 구입한 상가 800만 원이에요.',
-        hint:'영업용 건물은 유형자산, 임대·투자용은 비유동자산이에요!',
-        explain:'직접 영업에 쓰지 않고 임대수익이나 시세차익을 위해 보유한 부동산은 "투자부동산(비유동자산)"이에요.',
-        trap:'건물·토지라도 보유 목적에 따라 유형자산 vs 투자부동산 vs 재고자산으로 달라져요!' },
-      { id:'c5_r6', category:'liability', name:'가수금', plain:'누가 보냈는지 모르는 입금', doc:'통장 원인불명 입금표 #06', amount:1200000, zone:'재무팀 메인존', pos:[4.8,-5.8],
-        clue:'법인 통장에 정체를 알 수 없는 120만 원이 입금되어, 담당자와 내역을 확인하는 중이에요.',
-        hint:'확정 전까지 돌려줄 수도 있어 임시로 잡아 두는 부채예요.',
-        explain:'현금이 입금되었으나 거래 내용이나 계정이 불분명할 때 임시 처리하는 계정이 "가수금(유동부채)"이에요.',
-        trap:'가수금은 결산일 전까지 반드시 정확한 계정(예: 외상매출금 회수·선수금)으로 정리해야 해요!' },
-      { id:'c5_r7', category:'liability', name:'장기미지급금', plain:'2년 뒤 낼 비품 할부금', doc:'고가 장비 할부약정서 #07', amount:2800000, zone:'영업·물류 데스크존', pos:[-15.2,10.2],
-        clue:'업무용 대형 서버를 할부로 사고, 1년 이후에 갚을 잔여 할부금 280만 원을 기록했어요.',
-        hint:'상품이 아닌 물건값 중 1년 뒤 갚을 장기 의무예요.',
-        explain:'비품 등 일반 거래의 미지급액 중 상환기한이 1년을 초과하면 "장기미지급금(비유동부채)"이에요.',
-        trap:'상품 외상은 외상매입금, 비품 등 할부는 미지급금(1년 이내)·장기미지급금(1년 초과)이에요.' },
-      { id:'c5_r8', category:'liability', name:'임대보증금 (장기)', plain:'건물 세입자 보증금 예치', doc:'전산회계2급 실무 #08', amount:3500000, zone:'라운지 & 팬트리', pos:[10.8,-10.8],
-        clue:'투자부동산 상가 세입자에게 2년 계약으로 받아 둔 보증금 350만 원이에요.',
-        hint:'만기 때 돌려줘야 하는 우리 회사의 확정 채무예요.',
-        explain:'임대 계약 시 수령한 보증금은 반환 의무가 있는 "임대보증금(비유동부채)"이에요.',
-        trap:'자주 나오는 짝꿍 문제: 임차보증금(자산) ↔ 임대보증금(부채)!' },
-      { id:'c5_r9', category:'liability', name:'미지급배당금', plain:'결의했지만 아직 안 준 배당', doc:'주주총회 배당결의서 #09', amount:2500000, zone:'임원·회의실', pos:[-9.8,-6.2],
-        clue:'주주총회에서 현금배당 250만 원을 결의했지만, 아직 주주 통장으로 송금하기 전이에요.',
-        hint:'주주들에게 곧 지급해야 할 현금 의무가 생겼어요.',
-        explain:'현금배당을 결의하고 아직 지급하지 않은 금액은 "미지급배당금(유동부채)"으로 처리해요.',
-        trap:'현금배당은 부채(미지급배당금), 주식배당은 자본(미교부주식배당금)! 2급 핵심 함정이에요!' },
-      { id:'c5_r10', category:'equity', name:'자본금', plain:'발행주식 총액 (액면가)', doc:'전산회계2급 자본원장 #10', amount:10000000, zone:'금고·문서보관실', pos:[9.5,10.6],
-        clue:'보통주 2,000주 × 액면가 5,000원 = 1,000만 원. 회사의 공식 자본금이에요.',
-        hint:'주식회사의 기본 밑천 계정이에요.',
-        explain:'자본금은 항상 "발행주식수 × 액면금액"으로 기록하는 것이 전산회계 2급의 절대 원칙이에요.',
-        trap:'주식을 6,000원에 발행해도 자본금엔 액면가 5,000원만 적고, 1,000원은 주식발행초과금이에요.' },
-      { id:'c5_r11', category:'equity', name:'주식할인발행차금', plain:'액면가보다 싸게 발행한 차액', doc:'할인발행 조정명세 #11', amount:1000000, zone:'금고·문서보관실', pos:[14.8,4.2],
-        clue:'신주 발행 시 시장 상황이 안 좋아 액면가보다 100만 원 낮게 발행한 자본조정 계정이지만, 여기선 유보된 이익잉여금과 함께 계산해요.',
-        hint:'자본 항목을 조정하는 자본조정 계정으로 자본 범주에 속해요!',
-        explain:'주식을 액면가보다 낮게 발행한 차액을 "주식할인발행차금(자본조정)"이라고 해요. 자본의 차감 항목으로 자본 범주에 표시해요.',
-        trap:'주식할인발행차금은 비용이 아니라 "자본(자본조정)" 항목이에요!' },
-      { id:'c5_r12', category:'equity', name:'법정적립금·이익잉여금', plain:'결산 누적 순이익 및 적립금', doc:'이익잉여금 총괄표 #12', amount:4000000, zone:'영업·물류 데스크존', pos:[-9.2,10.6],
-        clue:'당기순이익과 전기 이익준비금을 합쳐 회사 안에 안전하게 쌓아 둔 400만 원 이익잉여금이에요.',
-        hint:'회사가 스스로 벌어 모은 순수 자기자본이에요.',
-        explain:'이익준비금, 임의적립금, 미처분이익잉여금은 모두 "이익잉여금(자본)"에 속해요.',
-        trap:'"준비금", "적립금"이라는 말은 부채가 아니라 이익잉여금(자본)이라는 점을 꼭 기억하세요!' },
+      { id:'c5_r1', category:'asset', mode:'journal', name:'상품 매입 + 부가세 복합분개', plain:'상품 1,000만·부가세 100만', doc:'세금계산서 #01', amount:11000000, zone:'영업·물류 데스크존', pos:[-14.0,5.2],
+        clue:'상품 1,000만 원(부가세 100만 원 별도)을 사고 500만 원은 보통예금, 600만 원은 외상으로 했어요.',
+        hint:'차변 2개(상품 + 부가세대급금) / 대변 2개(보통예금 + 외상매입금)!',
+        optionsDebit:['상품','부가세대급금','부가세예수금','외상매입금'],
+        optionsCredit:['보통예금','외상매입금','미지급금','부가세예수금'],
+        ansDebit:['상품','부가세대급금'], ansCredit:['보통예금','외상매입금'],
+        explain:'(차) 상품 1,000만, 부가세대급금 100만 / (대) 보통예금 500만, 외상매입금 600만.',
+        trap:'매입 시 낸 부가세는 부가세대급금(자산)! 상품 외상은 외상매입금(부채)!' },
+      { id:'c5_r2', category:'liability', mode:'journal', name:'급여 지급 + 원천징수', plain:'급여 400만(세금 40만 제외)', doc:'급여명세서 #02', amount:4000000, zone:'재무팀 메인존', pos:[-2.8,-5.6],
+        clue:'직원 급여 400만 원을 지급하며 소득세·4대보험 40만 원을 떼고 360만 원만 보통예금에서 이체했어요.',
+        hint:'차변: 급여 / 대변: 예수금 + 보통예금!',
+        optionsDebit:['급여','예수금','보통예금','미지급비용'],
+        optionsCredit:['예수금','보통예금','선급금','미지급금'],
+        ansDebit:['급여'], ansCredit:['예수금','보통예금'],
+        explain:'(차) 급여 400만 / (대) 예수금 40만, 보통예금 360만.',
+        trap:'떼어 둔 세금 40만 원은 국가에 내야 할 부채(예수금)예요.' },
+      { id:'c5_r3', category:'asset', mode:'journal', name:'출장비 가지급금 정산', plain:'가불 150만(여비 120·반납 30)', doc:'출장 정산서 #03', amount:1500000, zone:'라운지 & 팬트리', pos:[14.0,-5.8],
+        clue:'출장 다녀온 직원이 가지급금 150만 원을 정산하며 여비교통비 영수증 120만 원과 현금 30만 원을 반납했어요.',
+        hint:'차변 2개(여비교통비 + 현금) / 대변 1개(가지급금)!',
+        optionsDebit:['여비교통비','현금','가지급금','가수금'],
+        optionsCredit:['가지급금','여비교통비','가수금','보통예금'],
+        ansDebit:['여비교통비','현금'], ansCredit:['가지급금'],
+        explain:'(차) 여비교통비 120만, 현금 30만 / (대) 가지급금 150만.',
+        trap:'정산 시 임시 자산인 가지급금은 대변에서 없어져요!' },
+      { id:'c5_r4', category:'liability', mode:'journal', name:'가수금 내용 확인 정리', plain:'불명 입금 120만 → 외상회수', doc:'통장 확인표 #04', amount:1200000, zone:'재무팀 메인존', pos:[4.8,-5.8],
+        clue:'정체를 몰라 가수금(120만 원)으로 잡아 두었던 입금이 거래처 외상매출금 회수임이 확인되었어요!',
+        hint:'차변: 가수금(부채 소멸) / 대변: 외상매출금(자산 감소)!',
+        optionsDebit:['가수금','가지급금','보통예금','외상매출금'],
+        optionsCredit:['외상매출금','가수금','선수금','상품매출'],
+        ansDebit:['가수금'], ansCredit:['외상매출금'],
+        explain:'(차) 가수금 120만 / (대) 외상매출금 120만.',
+        trap:'임시 부채였던 가수금이 확인되면 차변으로 없애고 원래 계정을 대변에 적어요.' },
+      { id:'c5_r5', category:'asset', mode:'journal', name:'매출 + 부가세 + 선수금 상계', plain:'매출 500만·부가세 50만', doc:'매출 세금계산서 #05', amount:5500000, zone:'영업·물류 데스크존', pos:[-15.2,10.2],
+        clue:'상품 500만 원(부가세 50만 원 별도)을 매출하고, 먼저 받아 둔 선수금 150만 원을 뺀 나머지 400만 원은 외상으로 했어요.',
+        hint:'차변: 선수금 + 외상매출금 / 대변: 상품매출 + 부가세예수금!',
+        optionsDebit:['선수금','외상매출금','선급금','부가세대급금'],
+        optionsCredit:['상품매출','부가세예수금','부가세대급금','외상매입금'],
+        ansDebit:['선수금','외상매출금'], ansCredit:['상품매출','부가세예수금'],
+        explain:'(차) 선수금 150만, 외상매출금 400만 / (대) 상품매출 500만, 부가세예수금 50만.',
+        trap:'전산회계 2급 최빈출 복합분개! 4개 계정을 모두 정확히 짝지어야 해요.' },
+      { id:'c5_r6', category:'asset', mode:'journal', name:'유형자산 처분 손익', plain:'장부 300만 트럭을 350만에 처분', doc:'매각 계산서 #06', amount:3500000, zone:'금고·문서보관실', pos:[14.2,8.8],
+        clue:'취득가 500만 원, 감가상각누계액 200만 원(장부가 300만 원)인 트럭을 350만 원에 팔고 보통예금으로 받았어요.',
+        hint:'차변: 보통예금 + 감가상각누계액 / 대변: 차량운반구 + 유형자산처분이익!',
+        optionsDebit:['보통예금','감가상각누계액','차량운반구','유형자산처분손실'],
+        optionsCredit:['차량운반구','유형자산처분이익','상품매출','감가상각누계액'],
+        ansDebit:['보통예금','감가상각누계액'], ansCredit:['차량운반구','유형자산처분이익'],
+        explain:'(차) 보통예금 350만, 감가상각누계액 200만 / (대) 차량운반구 500만, 유형자산처분이익 50만.',
+        trap:'처분 시 감가상각누계액도 반드시 반대편(차변)에서 함께 제거해야 해요!' },
+      { id:'c5_r7', category:'asset', mode:'journal', name:'단기매매증권 처분 + 수수료', plain:'취득 200만 주식을 240만에 매각', doc:'증권 매각표 #07', amount:2400000, zone:'임원·회의실', pos:[-14.2,-12.0],
+        clue:'단기매매증권(장부가 200만 원)을 240만 원에 매각하고 보통예금에 입금되었어요.',
+        hint:'차변: 보통예금 / 대변: 단기매매증권 + 단기매매증권처분이익!',
+        optionsDebit:['보통예금','단기매매증권','수수료비용','자본금'],
+        optionsCredit:['단기매매증권','단기매매증권처분이익','이자수익','기타포괄손익누계액'],
+        ansDebit:['보통예금'], ansCredit:['단기매매증권','단기매매증권처분이익'],
+        explain:'(차) 보통예금 240만 / (대) 단기매매증권 200만, 단기매매증권처분이익 40만.',
+        trap:'장부가액(200만)과 처분가액(240만)의 차액이 처분이익이에요.' },
+      { id:'c5_r8', category:'liability', mode:'journal', name:'외상매입금 어음+현금 결제', plain:'외상 300만(현금100·어음200)', doc:'결제 영수증 #08', amount:3000000, zone:'라운지 & 팬트리', pos:[10.8,-10.8],
+        clue:'외상매입금 300만 원을 갚으면서 100만 원은 현금, 200만 원은 약속어음을 발행해 지급했어요.',
+        hint:'차변: 외상매입금 / 대변: 현금 + 지급어음!',
+        optionsDebit:['외상매입금','외상매출금','지급어음','현금'],
+        optionsCredit:['현금','지급어음','받을어음','미지급금'],
+        ansDebit:['외상매입금'], ansCredit:['현금','지급어음'],
+        explain:'(차) 외상매입금 300만 / (대) 현금 100만, 지급어음 200만.',
+        trap:'어음을 발행해 주면 "지급어음(부채)"이에요.' },
+      { id:'c5_r9', category:'equity', mode:'journal', name:'신주 할인 발행 (자본조정)', plain:'액면 500만·발행 450만', doc:'할인발행 조서 #09', amount:5000000, zone:'금고·문서보관실', pos:[9.5,10.6],
+        clue:'액면총액 500만 원 주식을 450만 원에 할인 발행하고 전액 보통예금으로 받았어요.',
+        hint:'차변: 보통예금 + 주식할인발행차금 / 대변: 자본금!',
+        optionsDebit:['보통예금','주식할인발행차금','자본금','이자비용'],
+        optionsCredit:['자본금','주식할인발행차금','주식발행초과금','사채'],
+        ansDebit:['보통예금','주식할인발행차금'], ansCredit:['자본금'],
+        explain:'(차) 보통예금 450만, 주식할인발행차금 50만 / (대) 자본금 500만.',
+        trap:'주식할인발행차금은 비용이 아닌 자본조정(자본 차감) 항목이에요!' },
+      { id:'c5_r10', category:'asset', mode:'journal', name:'투자부동산 취득 혼합결제', plain:'임대 상가 800만 원 매입', doc:'상가 등기부 #10', amount:8000000, zone:'임원·회의실', pos:[-9.8,-6.2],
+        clue:'임대수익을 목적으로 상가를 800만 원에 매입하며 500만 원은 보통예금, 300만 원은 장기차입금으로 결제했어요.',
+        hint:'차변: 투자부동산 / 대변: 보통예금 + 장기차입금!',
+        optionsDebit:['투자부동산','건물','토지','임차보증금'],
+        optionsCredit:['보통예금','장기차입금','임대보증금','단기대여금'],
+        ansDebit:['투자부동산'], ansCredit:['보통예금','장기차입금'],
+        explain:'(차) 투자부동산 800만 / (대) 보통예금 500만, 장기차입금 300만.',
+        trap:'직접 쓰지 않고 임대·시세차익 목적이면 건물이 아니라 "투자부동산"이에요.' },
+      { id:'c5_r11', category:'liability', mode:'journal', name:'단기차입금 원금+이자 상환', plain:'원금 200만·이자 20만 이체', doc:'상환 명세서 #11', amount:2200000, zone:'금고·문서보관실', pos:[14.8,4.2],
+        clue:'만기 된 단기차입금 원금 200만 원과 이자 20만 원을 합쳐 보통예금에서 220만 원 이체했어요.',
+        hint:'차변: 단기차입금 + 이자비용 / 대변: 보통예금!',
+        optionsDebit:['단기차입금','이자비용','이자수익','보통예금'],
+        optionsCredit:['보통예금','단기차입금','미지급비용','예수금'],
+        ansDebit:['단기차입금','이자비용'], ansCredit:['보통예금'],
+        explain:'(차) 단기차입금 200만, 이자비용 20만 / (대) 보통예금 220만.',
+        trap:'원금은 부채 감소, 이자는 비용(이자비용)으로 반드시 쪼개서 적어요.' },
+      { id:'c5_r12', category:'equity', mode:'journal', name:'배당 결의(현금+주식 복합)', plain:'현금배당 100만·주식배당 150만', doc:'배당 결의서 #12', amount:2500000, zone:'영업·물류 데스크존', pos:[-9.2,10.6],
+        clue:'미처분이익잉여금 250만 원에 대해 현금배당 100만 원, 주식배당 150만 원을 결의(지급 전)했어요.',
+        hint:'차변: 미처분이익잉여금 / 대변: 미지급배당금 + 미교부주식배당금!',
+        optionsDebit:['미처분이익잉여금','미지급배당금','자본금','이익준비금'],
+        optionsCredit:['미지급배당금','미교부주식배당금','보통예금','자본금'],
+        ansDebit:['미처분이익잉여금'], ansCredit:['미지급배당금','미교부주식배당금'],
+        explain:'(차) 미처분이익잉여금 250만 / (대) 미지급배당금(부채) 100만, 미교부주식배당금(자본) 150만.',
+        trap:'현금배당=부채(미지급배당금), 주식배당=자본(미교부주식배당금) — 2급 최고난도 함정!' },
+      { id:'c5_r13', category:'asset', mode:'journal', name:'단기매매증권 매입 + 수수료', plain:'취득 1,300만·수수료 8만 원', doc:'전산회계2급 기출 #13', amount:13080000, zone:'재무팀 메인존', pos:[-2.8,-5.6],
+        clue:'단기 투자 목적으로 상장주식을 1,300만 원에 사고, 증권사 수수료 8만 원까지 보통예금에서 이체했어요.',
+        hint:'단기매매증권 취득 시 수수료는 취득원가가 아니라 영업외비용(수수료비용)!',
+        optionsDebit:['단기매매증권','수수료비용','매도가능증권','지급수수료'],
+        optionsCredit:['보통예금','미지급금','수수료비용','단기매매증권'],
+        ansDebit:['단기매매증권','수수료비용'], ansCredit:['보통예금'],
+        explain:'(차) 단기매매증권 1,300만, 수수료비용 8만 / (대) 보통예금 1,308만.',
+        trap:'단기매매증권 구입 수수료만 별도 비용(수수료비용)! 나머지 유가증권·유형자산은 취득원가에 포함해요.' },
+      { id:'c5_r14', category:'asset', mode:'journal', name:'단기매매증권 처분 + 수수료', plain:'장부 500만→470만(수수료 5만)', doc:'전산회계2급 기출 #14', amount:4650000, zone:'금고·문서보관실', pos:[14.2,8.8],
+        clue:'단기매매증권(장부가 500만 원)을 470만 원에 팔고, 처분 수수료 5만 원을 뺀 465만 원이 보통예금에 입금되었어요.',
+        hint:'처분 수수료는 수수료비용이 아니라 처분손실에 더해져요!',
+        optionsDebit:['보통예금','단기매매증권처분손실','수수료비용','단기매매증권'],
+        optionsCredit:['단기매매증권','보통예금','단기매매증권처분이익','수수료비용'],
+        ansDebit:['보통예금','단기매매증권처분손실'], ansCredit:['단기매매증권'],
+        explain:'(차) 보통예금 465만, 단기매매증권처분손실 35만 / (대) 단기매매증권 500만.',
+        trap:'처분 수수료는 처분가액에서 차감하므로 처분손실(35만)이 커져요!' },
+      { id:'c5_r15', category:'asset', mode:'journal', name:'매입 시 운반비 포함', plain:'상품 300만·운반비 10만 원', doc:'전산회계2급 기출 #15', amount:3100000, zone:'영업·물류 데스크존', pos:[-14.0,5.2],
+        clue:'판매용 상품 300만 원을 외상으로 사면서 매입 운반비 10만 원은 현금으로 지급했어요.',
+        hint:'매입 시 발생한 운반비는 상품의 취득원가에 포함돼요!',
+        optionsDebit:['상품','운반비','외상매입금','보통예금'],
+        optionsCredit:['외상매입금','현금','운반비','미지급금'],
+        ansDebit:['상품'], ansCredit:['외상매입금','현금'],
+        explain:'(차) 상품 310만 / (대) 외상매입금 300만, 현금 10만.',
+        trap:'매입 운반비는 "상품"에 가산, 매출 운반비만 별도 비용("운반비")이에요!' },
+      { id:'c5_r16', category:'asset', mode:'journal', name:'매출 시 운반비 별도', plain:'상품 매출 400만·운반비 12만', doc:'전산회계2급 기출 #16', amount:4120000, zone:'영업·물류 데스크존', pos:[-15.2,10.2],
+        clue:'상품 400만 원을 외상으로 팔면서 당사 부담 택배 운반비 12만 원을 현금으로 냈어요.',
+        hint:'차변 2개(외상매출금 + 운반비) / 대변 2개(상품매출 + 현금)!',
+        optionsDebit:['외상매출금','운반비','상품','미지급금'],
+        optionsCredit:['상품매출','현금','외상매출금','운반비'],
+        ansDebit:['외상매출금','운반비'], ansCredit:['상품매출','현금'],
+        explain:'(차) 외상매출금 400만, 운반비 12만 / (대) 상품매출 400만, 현금 12만.',
+        trap:'판매(매출)할 때 내가 낸 운반비는 판관비인 "운반비"로 따로 적어요.' },
+      { id:'c5_r17', category:'asset', mode:'journal', name:'약속어음 할인 (매각거래)', plain:'어음 200만(할인료 10만 차감)', doc:'전산회계2급 기출 #17', amount:1900000, zone:'라운지 & 팬트리', pos:[14.0,-5.8],
+        clue:'보관 중이던 받을어음 200만 원을 만기 전 은행에서 할인하고, 할인료 10만 원을 뺀 190만 원이 입금되었어요.',
+        hint:'매각거래로 볼 때 할인료는 "매출채권처분손실"!',
+        optionsDebit:['보통예금','매출채권처분손실','이자비용','받을어음'],
+        optionsCredit:['받을어음','지급어음','보통예금','단기차입금'],
+        ansDebit:['보통예금','매출채권처분손실'], ansCredit:['받을어음'],
+        explain:'(차) 보통예금 190만, 매출채권처분손실 10만 / (대) 받을어음 200만.',
+        trap:'받을어음 할인 시 이자비용이 아니라 "매출채권처분손실"로 처리해요!' },
+      { id:'c5_r18', category:'asset', mode:'journal', name:'현금과부족 원인 판명', plain:'현금 부족 5만→통신비로 밝혀짐', doc:'전산회계2급 기출 #18', amount:50000, zone:'재무팀 메인존', pos:[4.8,-5.8],
+        clue:'장부보다 현금이 5만 원 부족해 현금과부족으로 두었는데, 확인해 보니 우표 구입(통신비) 누락이었어요!',
+        hint:'차변은 통신비(비용), 대변은 현금과부족(소멸)!',
+        optionsDebit:['통신비','현금과부족','잡손실','현금'],
+        optionsCredit:['현금과부족','현금','통신비','잡이익'],
+        ansDebit:['통신비'], ansCredit:['현금과부족'],
+        explain:'(차) 통신비 5만 / (대) 현금과부족 5만.',
+        trap:'결산일까지 원인을 끝내 못 찾으면 "잡손실"(부족) 또는 "잡이익"(초과)으로 대체해요.' },
+      { id:'c5_r19', category:'asset', mode:'journal', name:'소모품 미사용액 결산정리', plain:'구입 시 비용처리·기말 잔액 20만', doc:'전산회계2급 기출 #19', amount:200000, zone:'라운지 & 팬트리', pos:[10.8,-10.8],
+        clue:'구입 당시 전액 소모품비(비용)로 처리했는데, 결산일에 확인하니 20만 원어치가 안 쓰고 남았어요.',
+        hint:'차변은 소모품(자산 증가), 대변은 소모품비(비용 감소)!',
+        optionsDebit:['소모품','소모품비','상품','미지급비용'],
+        optionsCredit:['소모품비','소모품','보통예금','현금'],
+        ansDebit:['소모품'], ansCredit:['소모품비'],
+        explain:'(차) 소모품 20만 / (대) 소모품비 20만.',
+        trap:'구입 시 "자산" 처리했으면 사용액만큼 (차)소모품비/(대)소모품, "비용" 처리했으면 미사용액만큼 (차)소모품/(대)소모품비!' },
+      { id:'c5_r20', category:'asset', mode:'journal', name:'대손 발생 (충당금 부족)', plain:'외상매출금 100만 회수불능', doc:'전산회계2급 기출 #20', amount:1000000, zone:'임원·회의실', pos:[-14.2,-12.0],
+        clue:'거래처 파산으로 외상매출금 100만 원이 대손되었어요. 현재 대손충당금 잔액은 60만 원뿐이에요.',
+        hint:'충당금 60만 원을 먼저 쓰고 모자란 40만 원만 대손상각비!',
+        optionsDebit:['대손충당금','대손상각비','외상매출금','기타의대손상각비'],
+        optionsCredit:['외상매출금','대손충당금','대손상각비','보통예금'],
+        ansDebit:['대손충당금','대손상각비'], ansCredit:['외상매출금'],
+        explain:'(차) 대손충당금 60만, 대손상각비 40만 / (대) 외상매출금 100만.',
+        trap:'매출채권(외상매출금·받을어음) 대손 시 부족분은 "대손상각비", 대여금 등은 "기타의대손상각비"예요!' },
+      { id:'c5_r21', category:'liability', mode:'journal', name:'미수금 대손 (기타채권)', plain:'비품 매각 미수금 80만 파산', doc:'전산회계2급 기출 #21', amount:800000, zone:'임원·회의실', pos:[-9.8,-6.2],
+        clue:'중고 비품을 팔고 못 받은 미수금 80만 원이 회수 불가능해졌어요. (대손충당금 잔액 없음)',
+        hint:'영업 외 채권인 미수금이 대손되면 "기타의대손상각비"!',
+        optionsDebit:['기타의대손상각비','대손상각비','미수금','잡손실'],
+        optionsCredit:['미수금','외상매출금','대손충당금','미지급금'],
+        ansDebit:['기타의대손상각비'], ansCredit:['미수금'],
+        explain:'(차) 기타의대손상각비 80만 / (대) 미수금 80만.',
+        trap:'전산회계 2급 필수 구별: 매출채권=대손상각비, 미수금·대여금=기타의대손상각비!' },
+      { id:'c5_r22', category:'equity', mode:'journal', name:'자기주식 취득', plain:'우리 회사 주식 100주 매입', doc:'전산회계2급 기출 #22', amount:1000000, zone:'금고·문서보관실', pos:[9.5,10.6],
+        clue:'주가 안정을 위해 자사 발행 주식 100주를 주당 10,000원(총 100만 원)에 매입하고 보통예금에서 지급했어요.',
+        hint:'차변: 자기주식(자본조정) / 대변: 보통예금!',
+        optionsDebit:['자기주식','단기매매증권','자본금','매도가능증권'],
+        optionsCredit:['보통예금','자기주식','자본금','현금'],
+        ansDebit:['자기주식'], ansCredit:['보통예금'],
+        explain:'(차) 자기주식 100만 / (대) 보통예금 100만.',
+        trap:'자기주식은 자산이 아니라 "자본조정(자본의 차감 항목)"이에요!' },
+      { id:'c5_r23', category:'equity', mode:'journal', name:'임원·주주 개인 지출(인출금)', plain:'대표자 개인 여행비 50만 원', doc:'전산회계2급 기출 #23', amount:500000, zone:'금고·문서보관실', pos:[14.8,4.2],
+        clue:'개인기업 대표자가 개인 용도로 회사 현금 50만 원을 꺼내 썼어요.',
+        hint:'회사 비용이 아니라 자본을 줄이는 "인출금"!',
+        optionsDebit:['인출금','복리후생비','접대비','현금'],
+        optionsCredit:['현금','인출금','자본금','보통예금'],
+        ansDebit:['인출금'], ansCredit:['현금'],
+        explain:'(차) 인출금 50만 / (대) 현금 50만.',
+        trap:'개인기업에서 대표자 개인 지출은 비용이 아닌 "인출금"(기말 자본금 감소)으로 처리해요!' },
+      { id:'c5_r24', category:'asset', mode:'journal', name:'비품 현금+어음 구입 함정', plain:'책상 200만(현금50·어음150)', doc:'전산회계2급 기출 #24', amount:2000000, zone:'영업·물류 데스크존', pos:[-9.2,10.6],
+        clue:'업무용 책상 200만 원을 사고 50만 원은 현금, 150만 원은 약속어음을 발행해 주었어요.',
+        hint:'상품이 아닌 거래에서 어음을 발행하면 "지급어음"이 아니라 "미지급금"!',
+        optionsDebit:['비품','상품','지급어음','미지급금'],
+        optionsCredit:['현금','미지급금','지급어음','외상매입금'],
+        ansDebit:['비품'], ansCredit:['현금','미지급금'],
+        explain:'(차) 비품 200만 / (대) 현금 50만, 미지급금 150만.',
+        trap:'상거래(상품·원재료) 외에서 어음을 발행하면 지급어음이 아니라 "미지급금"이에요!' },
+    ]
+  },
+
+  // CH.6 — 전산회계 1급 실전! (매입매출전표 · 원가회계 · 유가증권 · 자본 상계 총 24문항 풀!)
+  {
+    id: 6, code: 'CH.6', title: '전산회계 1급', level: '마스터 · 1급 실전',
+    mode: 'journal', boss: true, drawCount: 15,
+    shortDesc: '전산회계 1급 기출 핵심 24문항 풀에서 매번 15문항 랜덤 출제 (매입매출·원가·자본상계)',
+    assetTotal: 32000000, liabTotal: 12000000, equityTotal: 20000000,
+    assetCount: 6, liabCount: 5, equityCount: 4,
+    intro: '🔥 최종 마스터 CH.6 전산회계 1급! 24개 기출 핵심 풀에서 15장이 랜덤 배치됩니다. 1급 합격에 도전하세요!',
+    finale: '👑 전설의 회계 마스터 {name}님! CH.6 전산회계 1급 실전(15문항)까지 완벽히 클리어하셨습니다!',
+    receipts: [
+      { id:'c6_r1', category:'asset', mode:'journal', name:'유상증자(주식할인발행차금 상계)', plain:'액면 1,000만→2,000만(할인차금 380만)', doc:'전산회계1급 기출 #01', amount:20000000, zone:'임원·회의실', pos:[-14.2,-12.0],
+        clue:'신주 2,000주(액면 5,000원)를 주당 10,000원에 발행해 2,000만 원이 보통예금에 입금되었어요. (기존 주식할인발행차금 잔액 380만 원 존재)',
+        hint:'주식할인발행차금 380만 원을 먼저 상계하고 나머지 620만 원만 주식발행초과금!',
+        optionsDebit:['보통예금','자본금','주식할인발행차금','주식발행초과금'],
+        optionsCredit:['자본금','주식할인발행차금','주식발행초과금','사채'],
+        ansDebit:['보통예금'], ansCredit:['자본금','주식할인발행차금','주식발행초과금'],
+        explain:'(차) 보통예금 2,000만 / (대) 자본금 1,000만, 주식할인발행차금 380만, 주식발행초과금 620만.',
+        trap:'1급 단골 함정! 주식발행초과금과 주식할인발행차금은 반드시 우선 상계 처리해요.' },
+      { id:'c6_r2', category:'asset', mode:'journal', name:'매도가능증권 취득(+수수료)', plain:'장기투자 주식 1,200만·수수료 8만', doc:'전산회계1급 기출 #02', amount:12080000, zone:'금고·문서보관실', pos:[14.2,8.8],
+        clue:'장기 투자 목적으로 상장주식 1,000주(주당 12,000원)를 매입하며 매입 수수료 8만 원과 함께 보통예금에서 이체했어요.',
+        hint:'단기매매증권과 달리 매도가능증권 취득 수수료는 취득원가에 가산!',
+        optionsDebit:['매도가능증권','수수료비용','단기매매증권','지급수수료'],
+        optionsCredit:['보통예금','미지급금','매도가능증권','수수료비용'],
+        ansDebit:['매도가능증권'], ansCredit:['보통예금'],
+        explain:'(차) 매도가능증권 1,208만 / (대) 보통예금 1,208만.',
+        trap:'수수료비용으로 따로 빼면 오답! 매도가능증권은 부대비용을 자산 원가에 포함해요.' },
+      { id:'c6_r3', category:'asset', mode:'journal', name:'매도가능증권 처분(평가이익 제거)', plain:'취득 1,800만·평가이익 300만·처분 1,990만', doc:'전산회계1급 기출 #03', amount:19900000, zone:'임원·회의실', pos:[-9.8,-6.2],
+        clue:'장기보유 매도가능증권(취득 1,800만, 기말 평가이익 누계 300만, 장부가 2,100만)을 2,000만 원에 팔고 수수료 10만 원 차감 후 입금되었어요.',
+        hint:'차변에 기존 매도가능증권평가이익(자본)을 먼저 제거하고 순처분가-취득가가 처분이익!',
+        optionsDebit:['보통예금','매도가능증권평가이익','매도가능증권처분손실','수수료비용'],
+        optionsCredit:['매도가능증권','매도가능증권처분이익','매도가능증권평가이익','이자수익'],
+        ansDebit:['보통예금','매도가능증권평가이익'], ansCredit:['매도가능증권','매도가능증권처분이익'],
+        explain:'(차) 보통예금 1,990만, 매도가능증권평가이익 300만 / (대) 매도가능증권 2,100만, 매도가능증권처분이익 190만.',
+        trap:'처분 시 기타포괄손익누계액(평가이익)을 전액 제거해야 정확한 처분이익(190만)이 나와요!' },
+      { id:'c6_r4', category:'asset', mode:'journal', name:'불공제 토지 매입+건물 철거비', plain:'토지 1,000만·철거비 110만(VAT포함)', doc:'매입매출 불공 #04', amount:11100000, zone:'영업·물류 데스크존', pos:[-14.0,5.2],
+        clue:'공장 신축을 위해 구 건물이 있는 토지를 1,000만 원에 사고, 철거비 110만 원(부가세 포함·불공제)을 보통예금에서 지급했어요.',
+        hint:'토지의 자본적 지출 관련 불공제 부가세까지 모두 "토지" 취득원가에 포함!',
+        optionsDebit:['토지','건물','부가세대급금','지급수수료'],
+        optionsCredit:['보통예금','미지급금','부가세예수금','토지'],
+        ansDebit:['토지'], ansCredit:['보통예금'],
+        explain:'(차) 토지 1,110만 / (대) 보통예금 1,110만.',
+        trap:'전산회계 1급 매입매출전표 "54불공" 최빈출! 토지 관련 매입세액은 불공제라 부가세대급금을 쓰지 않아요.' },
+      { id:'c6_r5', category:'asset', mode:'journal', name:'업무용 승용차(불공제) 매입', plain:'개별소비세 과세 승용차 2,200만', doc:'매입매출 불공 #05', amount:22000000, zone:'영업·물류 데스크존', pos:[-15.2,10.2],
+        clue:'영업부 임원용 2,000cc 승용차를 2,000만 원(부가세 200만 원 별도)에 외상으로 구입했어요. (비영업용 소형승용차 = 불공제)',
+        hint:'불공제 매입세액은 부가세대급금이 아니라 차량운반구 원가에 가산!',
+        optionsDebit:['차량운반구','부가세대급금','외상매입금','소모품비'],
+        optionsCredit:['미지급금','외상매입금','보통예금','지급어음'],
+        ansDebit:['차량운반구'], ansCredit:['미지급금'],
+        explain:'(차) 차량운반구 2,200만 / (대) 미지급금 2,200만.',
+        trap:'1,000cc 초과 비영업용 승용차는 부가세 불공제! 대변도 상품이 아니니 미지급금이에요.' },
+      { id:'c6_r6', category:'asset', mode:'journal', name:'접대비 관련 매입(불공제)', plain:'거래처 선물세트 55만(VAT포함)', doc:'매입매출 불공 #06', amount:550000, zone:'라운지 & 팬트리', pos:[14.0,-5.8],
+        clue:'거래처 명절 선물세트를 50만 원(부가세 5만 원 별도)에 구입하고 전자세금계산서를 받아 법인카드로 결제했어요.',
+        hint:'접대비 관련 매입세액은 공제 불가 → 부가세 포함 전액 "접대비"!',
+        optionsDebit:['접대비','부가세대급금','복리후생비','광고선전비'],
+        optionsCredit:['미지급금','보통예금','외상매입금','부가세예수금'],
+        ansDebit:['접대비'], ansCredit:['미지급금'],
+        explain:'(차) 접대비 55만 / (대) 미지급금 55만.',
+        trap:'거래처 선물은 접대비(불공제), 우리 직원 선물은 복리후생비(공제)!' },
+      { id:'c6_r7', category:'asset', mode:'journal', name:'원재료 매입 + 부가세 (과세)', plain:'원재료 800만·부가세 80만', doc:'매입매출 과세 #07', amount:8800000, zone:'영업·물류 데스크존', pos:[-9.2,10.6],
+        clue:'제조 공장에서 쓸 원재료 800만 원(부가세 80만 원 별도)을 전자세금계산서를 받고 외상으로 매입했어요.',
+        hint:'원재료(자산) + 부가세대급금(자산) / 외상매입금(부채)!',
+        optionsDebit:['원재료','부가세대급금','상품','부가세예수금'],
+        optionsCredit:['외상매입금','미지급금','보통예금','부가세예수금'],
+        ansDebit:['원재료','부가세대급금'], ansCredit:['외상매입금'],
+        explain:'(차) 원재료 800만, 부가세대급금 80만 / (대) 외상매입금 880만.',
+        trap:'제조기업의 핵심 상거래 매입은 "상품"이 아니라 "원재료"예요!' },
+      { id:'c6_r8', category:'asset', mode:'journal', name:'원재료 공장 투입 (원가회계)', plain:'원재료 500만 생산 현장 출고', doc:'원가회계 #08', amount:5000000, zone:'재무팀 메인존', pos:[-2.8,-5.6],
+        clue:'보관 중이던 원재료 500만 원을 제품 생산을 위해 공장 제조현장에 투입했어요.',
+        hint:'제조원가 투입 시 차변은 "재공품(제조원가)", 대변은 "원재료"!',
+        optionsDebit:['재공품','제품','상품','원재료'],
+        optionsCredit:['원재료','재공품','제품','외상매입금'],
+        ansDebit:['재공품'], ansCredit:['원재료'],
+        explain:'(차) 재공품 500만 / (대) 원재료 500만.',
+        trap:'원가흐름 순서: 원재료 → 재공품 → 제품 → 매출원가!' },
+      { id:'c6_r9', category:'asset', mode:'journal', name:'제품 완성 대체 (원가회계)', plain:'당기제품제조원가 900만 원 완성', doc:'원가회계 #09', amount:9000000, zone:'재무팀 메인존', pos:[4.8,-5.8],
+        clue:'공장에서 제조 중이던 재공품 중 900만 원어치가 완성되어 창고로 입고되었어요.',
+        hint:'차변은 제품(증가), 대변은 재공품(감소)!',
+        optionsDebit:['제품','재공품','상품','매출원가'],
+        optionsCredit:['재공품','제품','원재료','보통예금'],
+        ansDebit:['제품'], ansCredit:['재공품'],
+        explain:'(차) 제품 900만 / (대) 재공품 900만.',
+        trap:'완성된 것은 "제품", 아직 만들고 있는 것은 "재공품"이에요.' },
+      { id:'c6_r10', category:'asset', mode:'journal', name:'제품 수출 (영세율 매출)', plain:'수출 1,500만(영세율 0%)', doc:'매입매출 영세 #10', amount:15000000, zone:'영업·물류 데스크존', pos:[-14.0,5.2],
+        clue:'미국 바이어에게 제품 1,500만 원을 직수출(영세율 적용, 부가세 0%)하고 외상으로 했어요.',
+        hint:'영세율은 부가세예수금이 0원이므로 발생하지 않아요!',
+        optionsDebit:['외상매출금','부가세대급금','상품매출','받을어음'],
+        optionsCredit:['제품매출','상품매출','부가세예수금','외상매출금'],
+        ansDebit:['외상매출금'], ansCredit:['제품매출'],
+        explain:'(차) 외상매출금 1,500만 / (대) 제품매출 1,500만.',
+        trap:'수출·영세율은 부가세 0%! 제조회사는 "상품매출"이 아니라 "제품매출"이에요.' },
+      { id:'c6_r11', category:'asset', mode:'journal', name:'매출 반품 (음수 전자세금계산서)', plain:'파손품 250만·VAT 25만 반품', doc:'매입매출 수정 #11', amount:2750000, zone:'금고·문서보관실', pos:[14.8,4.2],
+        clue:'외상 매출한 제품 중 파손품 250만 원(부가세 25만 원 별도)을 반품받고 수정 전자세금계산서를 발행했어요.',
+        hint:'매출 감소 시 차변에 제품매출·부가세예수금(또는 음수), 대변에 외상매출금 감소!',
+        optionsDebit:['제품매출','부가세예수금','부가세대급금','외상매출금'],
+        optionsCredit:['외상매출금','제품매출','부가세예수금','보통예금'],
+        ansDebit:['제품매출','부가세예수금'], ansCredit:['외상매출금'],
+        explain:'(차) 제품매출 250만, 부가세예수금 25만 / (대) 외상매출금 275만.',
+        trap:'케이렙(전산회계1급)에서는 음수(-)로 제품매출·외상매출금에 반영하는 것과 같은 효과예요!' },
+      { id:'c6_r12', category:'asset', mode:'journal', name:'신용카드 매출 (카과)', plain:'제품 100만·VAT 10만 카드결제', doc:'매입매출 카과 #12', amount:1100000, zone:'라운지 & 팬트리', pos:[10.8,-10.8],
+        clue:'일반 소비자에게 제품 100만 원(부가세 10만 원 별도)을 판매하고 신용카드로 결제받았어요.',
+        hint:'카드 매출 시 받을 돈은 카드사에 대한 "외상매출금"!',
+        optionsDebit:['외상매출금','현금','미수금','부가세대급금'],
+        optionsCredit:['제품매출','부가세예수금','상품매출','외상매출금'],
+        ansDebit:['외상매출금'], ansCredit:['제품매출','부가세예수금'],
+        explain:'(차) 외상매출금(카드사) 110만 / (대) 제품매출 100만, 부가세예수금 10만.',
+        trap:'상거래(제품·상품) 카드 매출 채권은 미수금이 아니라 "외상매출금"으로 잡아요.' },
+      { id:'c6_r13', category:'equity', mode:'journal', name:'자기주식 처분(처분손실 상계)', plain:'취득 300만→315만(처분손실 3만)', doc:'전산회계1급 기출 #13', amount:3150000, zone:'금고·문서보관실', pos:[9.5,10.6],
+        clue:'자기주식 300주(장부가 300만 원)를 315만 원에 팔아 보통예금으로 받았어요. (기존 자기주식처분손실 잔액 3만 원 존재)',
+        hint:'차익 15만 원 중 기존 자기주식처분손실 3만 원을 먼저 상계하고, 나머지 12만 원만 자기주식처분이익!',
+        optionsDebit:['보통예금','자기주식처분손실','자기주식','자본금'],
+        optionsCredit:['자기주식','자기주식처분손실','자기주식처분이익','단기매매증권처분이익'],
+        ansDebit:['보통예금'], ansCredit:['자기주식','자기주식처분손실','자기주식처분이익'],
+        explain:'(차) 보통예금 315만 / (대) 자기주식 300만, 자기주식처분손실 3만, 자기주식처분이익 12만.',
+        trap:'1급 자본 3대 상계 공식: 주발초↔주할차, 감자차익↔감자차손, 자기주식처분이익↔자기주식처분손실!' },
+      { id:'c6_r14', category:'equity', mode:'journal', name:'무상증자 (주발초→자본금)', plain:'주식발행초과금 500만 자본전입', doc:'전산회계1급 기출 #14', amount:5000000, zone:'임원·회의실', pos:[-14.2,-12.0],
+        clue:'주식발행초과금 500만 원을 자본금에 전입하여 기존 주주에게 무상주를 교부했어요.',
+        hint:'차변은 주식발행초과금 감소, 대변은 자본금 증가! 자본 총액은 변함없어요.',
+        optionsDebit:['주식발행초과금','자본금','이익잉여금','보통예금'],
+        optionsCredit:['자본금','주식발행초과금','미교부주식배당금','미지급배당금'],
+        ansDebit:['주식발행초과금'], ansCredit:['자본금'],
+        explain:'(차) 주식발행초과금 500만 / (대) 자본금 500만.',
+        trap:'무상증자는 자본 항목 내부 이동이므로 자산·부채·자본 총계 모두 변동이 없어요.' },
+      { id:'c6_r15', category:'equity', mode:'journal', name:'배당결의 + 법정적립금(10%)', plain:'현금배당 2,000만·주식배당 1,000만', doc:'전산회계1급 기출 #15', amount:32000000, zone:'금고·문서보관실', pos:[14.2,8.8],
+        clue:'주주총회에서 현금배당 2,000만 원, 주식배당 1,000만 원을 결의했어요. (현금배당의 10% = 이익준비금 적립)',
+        hint:'이익준비금은 "현금배당"의 10%(200만 원)만 적립! 주식배당은 제외예요.',
+        optionsDebit:['이월이익잉여금','미지급배당금','이익준비금','자본금'],
+        optionsCredit:['미지급배당금','미교부주식배당금','이익준비금','보통예금'],
+        ansDebit:['이월이익잉여금'], ansCredit:['미지급배당금','미교부주식배당금','이익준비금'],
+        explain:'(차) 이월이익잉여금 3,200만 / (대) 미지급배당금 2,000만, 미교부주식배당금 1,000만, 이익준비금 200만.',
+        trap:'1급 최빈출! 이익준비금 10%는 오직 "현금배당" 기준으로만 계산해요.' },
+      { id:'c6_r16', category:'equity', mode:'journal', name:'배당금 수령(현금+주식배당)', plain:'현금 500만 수령·주식 100주 수령', doc:'전산회계1급 기출 #16', amount:5000000, zone:'라운지 & 팬트리', pos:[14.0,-5.8],
+        clue:'타 회사로부터 현금배당 500만 원을 보통예금으로 받고, 주식배당 100주(액면 5,000원)도 함께 받았어요.',
+        hint:'주식배당을 "받은" 회사는 회계처리하지 않아요! 현금배당만 분개!',
+        optionsDebit:['보통예금','단기매매증권','매도가능증권','미수수익'],
+        optionsCredit:['배당금수익','이자수익','유가증권평가이익','자본금'],
+        ansDebit:['보통예금'], ansCredit:['배당금수익'],
+        explain:'(차) 보통예금 500만 / (대) 배당금수익 500만. (주식배당 수령은 수량·단가만 재산정, 분개 없음)',
+        trap:'주식배당을 "주는" 쪽은 분개하지만, "받는" 쪽은 분개하지 않는다는 것이 1급 단골 함정!' },
+      { id:'c6_r17', category:'liability', mode:'journal', name:'사채 할인 발행', plain:'액면 1,000만·발행 940만', doc:'전산회계1급 기출 #17', amount:10000000, zone:'임원·회의실', pos:[-9.8,-6.2],
+        clue:'액면가 1,000만 원 사채를 940만 원에 할인 발행하고 대금은 보통예금으로 받았어요.',
+        hint:'차변: 보통예금 + 사채할인발행차금 / 대변: 사채!',
+        optionsDebit:['보통예금','사채할인발행차금','이자비용','사채'],
+        optionsCredit:['사채','사채할인발행차금','자본금','장기차입금'],
+        ansDebit:['보통예금','사채할인발행차금'], ansCredit:['사채'],
+        explain:'(차) 보통예금 940만, 사채할인발행차금 60만 / (대) 사채 1,000만.',
+        trap:'사채할인발행차금은 비용이 아니라 사채(부채)의 차감적 평가계정이에요.' },
+      { id:'c6_r18', category:'liability', mode:'journal', name:'외화 외상매출금 결산평가', plain:'장부 1,000만→기말 환산 1,060만', doc:'결산 외화평가 #18', amount:600000, zone:'재무팀 메인존', pos:[-2.8,-5.6],
+        clue:'해외 수출 외상매출금(장부가 1,000만 원)이 결산일 환율 상승으로 1,060만 원이 되었어요.',
+        hint:'차변: 외상매출금 증가 / 대변: 외화환산이익!',
+        optionsDebit:['외상매출금','외화환산손실','외환차손','보통예금'],
+        optionsCredit:['외화환산이익','외환차익','이자수익','외상매출금'],
+        ansDebit:['외상매출금'], ansCredit:['외화환산이익'],
+        explain:'(차) 외상매출금 60만 / (대) 외화환산이익 60만.',
+        trap:'결산일 미실현 평가 = "외화환산손익", 실제 결제·회수 시 차익 = "외환차손익"!' },
+      { id:'c6_r19', category:'asset', mode:'journal', name:'유형자산 자본적 지출', plain:'건물 엘리베이터 증축 800만', doc:'자본적 지출 #19', amount:8000000, zone:'영업·물류 데스크존', pos:[-15.2,10.2],
+        clue:'공장 건물에 화물 엘리베이터를 증축(내용연수 연장·가치 증가)하며 800만 원을 보통예금에서 지급했어요.',
+        hint:'수선비가 아니라 자산 원가(건물)를 증가시키는 자본적 지출!',
+        optionsDebit:['건물','수선비','차량운반구','건설중인자산'],
+        optionsCredit:['보통예금','미지급금','건물','수선비'],
+        ansDebit:['건물'], ansCredit:['보통예금'],
+        explain:'(차) 건물 800만 / (대) 보통예금 800만.',
+        trap:'현상유지(유리창 교체·도색)는 "수선비"(수익적 지출), 가치증가는 "건물"(자본적 지출)!' },
+      { id:'c6_r20', category:'asset', mode:'journal', name:'선납세금 법인세 대체', plain:'중간예납 선납세금 150만 상계', doc:'법인세 결산 #20', amount:4000000, zone:'재무팀 메인존', pos:[4.8,-5.8],
+        clue:'올해 확정 법인세가 400만 원이며, 이미 납부해 둔 선납세금 150만 원을 뺀 나머지는 아직 미납이에요.',
+        hint:'차변: 법인세비용 400만 / 대변: 선납세금 150만 + 미지급세금 250만!',
+        optionsDebit:['법인세비용','선납세금','미지급세금','세금과공과'],
+        optionsCredit:['선납세금','미지급세금','보통예금','예수금'],
+        ansDebit:['법인세비용'], ansCredit:['선납세금','미지급세금'],
+        explain:'(차) 법인세비용 400만 / (대) 선납세금 150만, 미지급세금 250만.',
+        trap:'전산회계 1급 결산 필수 분개! 중간예납·원천징수 세금은 자산(선납세금)으로 두었다 결산 시 없애요.' },
+      { id:'c6_r21', category:'liability', mode:'journal', name:'정부보조금으로 기계 매입', plain:'보조금 400만 포함 1,000만 매입', doc:'정부보조금 #21', amount:10000000, zone:'금고·문서보관실', pos:[14.8,4.2],
+        clue:'자산취득용 정부보조금(보통예금 차감) 400만 원과 회사 돈 600만 원으로 기계장치를 1,000만 원에 구입했어요.',
+        hint:'차변: 기계장치 / 대변: 보통예금 (정부보조금도 자산 차감계정으로 대체)!',
+        optionsDebit:['기계장치','정부보조금','비품','수선비'],
+        optionsCredit:['보통예금','정부보조금','기계장치','자본금'],
+        ansDebit:['기계장치'], ansCredit:['보통예금'],
+        explain:'(차) 기계장치 1,000만 / (대) 보통예금 1,000만 (이후 정부보조금을 보통예금 차감에서 기계장치 차감으로 대체).',
+        trap:'상환의무 없는 자산취득 정부보조금은 관련 자산에서 차감하는 형식으로 표시해요.' },
+      { id:'c6_r22', category:'liability', mode:'journal', name:'국고보조금 상환의무 없는 수령', plain:'보통예금 400만 입금(차감계정)', doc:'정부보조금 #22', amount:4000000, zone:'라운지 & 팬트리', pos:[10.8,-10.8],
+        clue:'상환 의무 없는 설비 취득용 정부보조금 400만 원이 보통예금에 입금되었어요.',
+        hint:'수익이 아니라 자산 차감계정인 "정부보조금"을 대변에 적어요!',
+        optionsDebit:['보통예금','정부보조금','잡이익','자본금'],
+        optionsCredit:['정부보조금','잡이익','보통예금','선수금'],
+        ansDebit:['보통예금'], ansCredit:['정부보조금'],
+        explain:'(차) 보통예금 400만 / (대) 정부보조금(보통예금 차감) 400만.',
+        trap:'국고보조금을 입금받았다고 바로 영업외수익(잡이익) 처리하면 오답이에요!' },
+      { id:'c6_r23', category:'liability', mode:'journal', name:'단기차입금 대손? 아니, 퇴직연금(DC형)', plain:'확정기여형 퇴직연금 300만 불입', doc:'퇴직연금 #23', amount:3000000, zone:'영업·물류 데스크존', pos:[-9.2,10.6],
+        clue:'확정기여형(DC형) 퇴직연금에 올해 부담금 300만 원을 보통예금에서 납부했어요.',
+        hint:'DC형은 납부 시 바로 비용("퇴직급여")으로 끝!',
+        optionsDebit:['퇴직급여','퇴직연금운용자산','퇴직급여충당부채','급여'],
+        optionsCredit:['보통예금','퇴직급여충당부채','예수금','미지급비용'],
+        ansDebit:['퇴직급여'], ansCredit:['보통예금'],
+        explain:'(차) 퇴직급여 300만 / (대) 보통예금 300만.',
+        trap:'DC형 = "퇴직급여"(비용), DB형 = "퇴직연금운용자산"(자산) — 1급 초빈출!' },
+      { id:'c6_r24', category:'asset', mode:'journal', name:'퇴직연금(DB형) 불입', plain:'확정급여형 퇴직연금 300만 불입', doc:'퇴직연금 #24', amount:3000000, zone:'금고·문서보관실', pos:[9.5,10.6],
+        clue:'확정급여형(DB형) 퇴직연금에 300만 원을 보통예금에서 불입했어요.',
+        hint:'DB형은 회사가 운용 책임을 지므로 "퇴직연금운용자산"!',
+        optionsDebit:['퇴직연금운용자산','퇴직급여','퇴직급여충당부채','보통예금'],
+        optionsCredit:['보통예금','퇴직급여충당부채','퇴직연금운용자산','미지급금'],
+        ansDebit:['퇴직연금운용자산'], ansCredit:['보통예금'],
+        explain:'(차) 퇴직연금운용자산 300만 / (대) 보통예금 300만.',
+        trap:'확정기여형(DC)=퇴직급여, 확정급여형(DB)=퇴직연금운용자산!' },
     ]
   }
 ];
 
-let RECEIPTS = CHAPTERS[0].receipts;
+
+// Fisher-Yates shuffle helper
+function shuffleArr(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// 16 verified collision-free office floor spots for up to 15 receipts per run
+const SPAWN_SPOTS = [
+  { pos: [14.2, 8.8],  zone: '금고·문서보관실' },
+  { pos: [9.5, 10.6],  zone: '금고·문서보관실' },
+  { pos: [14.8, 4.2],  zone: '금고·문서보관실' },
+  { pos: [-2.8, -5.6], zone: '재무팀 메인존' },
+  { pos: [4.8, -5.8],  zone: '재무팀 메인존' },
+  { pos: [0.0, -0.4],  zone: '재무팀 메인존' },
+  { pos: [-14.0, 5.2], zone: '영업·물류 데스크존' },
+  { pos: [-9.2, 10.6], zone: '영업·물류 데스크존' },
+  { pos: [-15.2, 10.2],zone: '영업·물류 데스크존' },
+  { pos: [-14.2, -12.0],zone: '임원·회의실' },
+  { pos: [-9.8, -6.2], zone: '임원·회의실' },
+  { pos: [14.0, -5.8], zone: '라운지 & 팬트리' },
+  { pos: [10.8, -10.8],zone: '라운지 & 팬트리' },
+  { pos: [18.0, -10.6],zone: '라운지 & 팬트리' },
+  { pos: [-4.5, 8.4],  zone: '중앙 로비 복도' },
+  { pos: [4.5, 8.4],   zone: '중앙 로비 복도' },
+];
+
+function drawRandomReceiptsForChapter(ch) {
+  const pool = ch.receipts || [];
+  const count = Math.min(ch.drawCount || pool.length, pool.length, SPAWN_SPOTS.length);
+  const picked = shuffleArr(pool).slice(0, count);
+  const spots = shuffleArr(SPAWN_SPOTS);
+  return picked.map((r, i) => ({
+    ...r,
+    pos: spots[i].pos.slice(),
+    zone: spots[i].zone,
+    optionsDebit: r.optionsDebit ? shuffleArr(r.optionsDebit) : undefined,
+    optionsCredit: r.optionsCredit ? shuffleArr(r.optionsCredit) : undefined,
+  }));
+}
+
+let RECEIPTS = drawRandomReceiptsForChapter(CHAPTERS[0]);
 /* =========================================================
    2. ROLE CONFIGS (4 Distinct Stylized Characters!)
    ========================================================= */
@@ -1997,12 +2573,12 @@ function buildStylizedCharacter(roleId) {
     const bag = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.28, 0.34), bagMat);
     bag.position.set(0.32, -0.22, -0.05); bag.castShadow = true; torso.add(bag);
 
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 15; i++) {
       const slip = new THREE.Mesh(
         new THREE.BoxGeometry(0.015, 0.14, 0.09),
         new THREE.MeshStandardMaterial({ color: i % 3 === 0 ? 0xdbeafe : i % 3 === 1 ? 0xffe4e6 : 0xd1fae5, roughness: 0.5 })
       );
-      slip.position.set(0.32 + (i % 2 - 0.5) * 0.04, -0.06 + (i % 3) * 0.025, -0.15 + (i / 12) * 0.22);
+      slip.position.set(0.32 + (i % 2 - 0.5) * 0.04, -0.06 + (i % 3) * 0.025, -0.15 + (i / 15) * 0.22);
       slip.rotation.z = (i % 2 === 0 ? 0.18 : -0.18);
       slip.visible = false;
       torso.add(slip);
@@ -2214,10 +2790,11 @@ function renderChapterBar() {
   bar.innerHTML = CHAPTERS.map((ch, i) => {
     const active = i === state.chapterIdx ? 'active' : '';
     const cleared = state.clearedChapters[ch.id] ? 'cleared' : '';
-    return `<button class="ch-btn ${active} ${cleared}" data-ch="${i}">
-      <span class="ch-num">${ch.code}</span>
+    const boss = ch.boss ? 'boss' : '';
+    return `<button class="ch-btn ${active} ${cleared} ${boss}" data-ch="${i}">
+      <span class="ch-num">${ch.code}${ch.boss ? ' ★' : ''}</span>
       <span class="ch-name">${ch.title}</span>
-      <span class="ch-lv">${ch.level.split('·')[0].trim()}</span>
+      <span class="ch-lv">${ch.drawCount || ch.receipts.length}/${ch.receipts.length} 랜덤</span>
     </button>`;
   }).join('');
   bar.querySelectorAll('.ch-btn').forEach((b) => {
@@ -2230,17 +2807,18 @@ function renderChapterBar() {
 
 function selectChapter(idx) {
   state.chapterIdx = THREE.MathUtils.clamp(idx, 0, CHAPTERS.length - 1);
-  RECEIPTS = getCurrentChapter().receipts;
   resetChapterProgress();
   renderChapterBar();
   const ch = getCurrentChapter();
   const subEl = document.querySelector('.start-sub');
   if (subEl) subEl.innerHTML = `<b>${ch.code} · ${ch.title}</b> (${ch.level}) — ${ch.shortDesc}`;
+  const infoEl = document.getElementById('ch-pool-info');
+  if (infoEl) infoEl.innerHTML = `🎲 <b>${ch.code}</b>: 총 <b>${ch.receipts.length}문항 풀</b>에서 <b>${RECEIPTS.length}장</b> 랜덤 출제 · 위치/보기 셔플됨`;
 }
 
 function resetChapterProgress() {
   const ch = getCurrentChapter();
-  RECEIPTS = ch.receipts;
+  RECEIPTS = drawRandomReceiptsForChapter(ch);
   state.found = {};
   state.recent = [];
   state.mistakes = [];
@@ -2300,7 +2878,7 @@ window.addEventListener('keydown', (e) => {
     if (document.getElementById('classify-modal').classList.contains('open')) {
       const fbOpen = document.getElementById('cm-feedback').classList.contains('open');
       if (fbOpen && (k === 'enter' || k === ' ')) { e.preventDefault(); document.getElementById('fb-next-btn').click(); return; }
-      if (!fbOpen) {
+      if (!fbOpen && (!state.activeReceipt?.mode || state.activeReceipt.mode === 'single')) {
         if (k === '1') pickCategory('asset');
         else if (k === '2') pickCategory('liability');
         else if (k === '3') pickCategory('equity');
@@ -2448,9 +3026,11 @@ function updateHUD() {
 
   const counts = { asset: 0, liability: 0, equity: 0 };
   RECEIPTS.forEach((r) => { if (state.found[r.id]?.status === 'done') counts[r.category]++; });
-  document.getElementById('cnt-a').textContent = `${counts.asset}/5`;
-  document.getElementById('cnt-l').textContent = `${counts.liability}/4`;
-  document.getElementById('cnt-e').textContent = `${counts.equity}/3`;
+  const tot = { asset: 0, liability: 0, equity: 0 };
+  RECEIPTS.forEach((r) => tot[r.category]++);
+  document.getElementById('cnt-a').textContent = `${counts.asset}/${tot.asset}`;
+  document.getElementById('cnt-l').textContent = `${counts.liability}/${tot.liability}`;
+  document.getElementById('cnt-e').textContent = `${counts.equity}/${tot.equity}`;
 
   playerMesh.userData.setCollectedCount(done);
   npcMarker.material.map = done >= RECEIPTS.length ? npcMarkerDoneTex : npcMarkerTex;
@@ -2522,9 +3102,126 @@ function openClassifyModal(r) {
   document.getElementById('cm-hint').textContent = '💡 ' + r.hint;
   document.getElementById('cm-hint').classList.remove('open');
 
+  // Switch question UI mode cleanly per receipt (single / multi / journal)
+  const mode = r.mode || 'single';
+  const badge = document.getElementById('cm-mode-badge');
+  const sWrap = document.getElementById('cm-single-wrap');
+  const mWrap = document.getElementById('cm-multi-wrap');
+  const jWrap = document.getElementById('cm-journal-wrap');
+
+  sWrap.style.display = 'none';
+  mWrap.style.display = 'none';
+  jWrap.style.display = 'none';
+  badge.style.display = 'none';
+
+  state.multiPick = new Set();
+  state.jDebitPick = new Set();
+  state.jCreditPick = new Set();
+
+  if (mode === 'multi') {
+    badge.style.display = 'inline-flex';
+    badge.textContent = '복수 선택 · 이 영수증으로 변하는 항목을 모두 고르세요!';
+    mWrap.style.display = 'block';
+    document.querySelectorAll('.multi-card').forEach((c) => c.classList.remove('selected'));
+  } else if (mode === 'journal') {
+    badge.style.display = 'inline-flex';
+    badge.textContent = '분개 완성 · 차변(왼쪽) & 대변(오른쪽) 계정과목을 모두 고르세요!';
+    jWrap.style.display = 'flex';
+    renderJournalChips(r);
+  } else {
+    sWrap.style.display = 'grid';
+  }
+
   document.getElementById('cm-choose-area').style.display = 'block';
   document.getElementById('cm-feedback').classList.remove('open');
   document.getElementById('classify-modal').classList.add('open');
+}
+
+function renderJournalChips(r) {
+  const dEl = document.getElementById('jd-chips');
+  const cEl = document.getElementById('jc-chips');
+  dEl.innerHTML = r.optionsDebit.map((name) => `<button type="button" class="j-chip" data-side="d" data-acc="${name}">${name}</button>`).join('');
+  cEl.innerHTML = r.optionsCredit.map((name) => `<button type="button" class="j-chip" data-side="c" data-acc="${name}">${name}</button>`).join('');
+  const refresh = () => {
+    document.getElementById('jd-count').textContent = `${state.jDebitPick.size}개 선택`;
+    document.getElementById('jc-count').textContent = `${state.jCreditPick.size}개 선택`;
+    const dStr = [...state.jDebitPick].join(', ') || '(미선택)';
+    const cStr = [...state.jCreditPick].join(', ') || '(미선택)';
+    document.getElementById('j-summary').textContent = `(차) ${dStr}  /  (대) ${cStr}`;
+  };
+  refresh();
+  document.querySelectorAll('#cm-journal-wrap .j-chip').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      sfx.click();
+      const side = btn.dataset.side;
+      const acc = btn.dataset.acc;
+      const set = side === 'd' ? state.jDebitPick : state.jCreditPick;
+      const cls = side === 'd' ? 'sel-d' : 'sel-c';
+      if (set.has(acc)) { set.delete(acc); btn.classList.remove(cls); }
+      else { set.add(acc); btn.classList.add(cls); }
+      refresh();
+    });
+  });
+}
+
+function setEq(aSet, bArr) {
+  if (aSet.size !== bArr.length) return false;
+  return bArr.every((x) => aSet.has(x));
+}
+
+function showResultFeedback(r, isCorrect, pickedLabel) {
+  const rec = state.found[r.id];
+  const meta = CAT_META[r.category];
+  const banner = document.getElementById('fb-banner');
+  const avatar = document.getElementById('fb-avatar');
+  const verdict = document.getElementById('fb-verdict');
+  const line = document.getElementById('fb-line');
+  const exp = document.getElementById('fb-explain');
+  const nextBtn = document.getElementById('fb-next-btn');
+
+  if (isCorrect) {
+    rec.status = 'done';
+    state.streak += 1;
+    if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+    sfx.correct(state.streak);
+    receiptMeshes[r.id].group.visible = false;
+    state.recent = [{ name: r.name, status: 'done', cat: r.category }, ...state.recent.filter((x) => x.name !== r.name)].slice(0, 3);
+    updateHUD();
+
+    document.getElementById('cm-choose-area').style.display = 'none';
+    document.getElementById('cm-feedback').classList.add('open');
+    banner.className = 'feedback-banner ok';
+    avatar.innerHTML = kimAvatarSVG(state.streak >= 3 ? 'cheer' : 'happy');
+    verdict.textContent = state.streak >= 3 ? `정답! 🔥 ${state.streak}연속 콤보!` : `정답이에요!`;
+    line.textContent = r.mode === 'journal'
+      ? `${r.name} 분개를 완벽하게 완성했어요!`
+      : r.mode === 'multi'
+      ? `${r.name}의 변동 항목 조합을 정확히 맞혔어요!`
+      : `${r.name} (${fmtWon(r.amount)})을(를) [${meta.label}] 장부에 완벽히 적었어요!`;
+    exp.innerHTML = `<span class="label info">정답 해설</span><br />${r.explain}<br /><br /><span class="label warn">헷갈림 포인트</span><br />${r.trap}`;
+    const left = RECEIPTS.length - getDoneCount();
+    nextBtn.textContent = left > 0 ? `계속 찾기 · ${left}장 남음 (Enter)` : '김민서 팀장님께 보고하러 가기! (Enter)';
+    nextBtn.onclick = closeClassifyAndNext;
+  } else {
+    rec.firstTry = false;
+    state.streak = 0;
+    sfx.wrong();
+    state.mistakes.push({ id: r.id, picked: pickedLabel || r.category, name: r.name, correct: r.category });
+
+    document.getElementById('cm-choose-area').style.display = 'none';
+    document.getElementById('cm-feedback').classList.add('open');
+    banner.className = 'feedback-banner err';
+    avatar.innerHTML = kimAvatarSVG('sad');
+    verdict.textContent = '아쉽지만 조합이 정확하지 않아요!';
+    line.textContent = '힌트를 읽고 빠진 계정이나 반대로 고른 항목이 없는지 확인해 보세요!';
+    exp.innerHTML = `<span class="label warn">김민서 팀장님의 힌트</span><br />${r.hint}<br /><br /><b>다시 고르기 팁:</b> ${r.trap}`;
+    nextBtn.textContent = '다시 골라 보기';
+    nextBtn.onclick = () => {
+      document.getElementById('cm-feedback').classList.remove('open');
+      document.getElementById('cm-choose-area').style.display = 'block';
+      document.getElementById('cm-hint').classList.add('open');
+    };
+  }
 }
 
 function holdActiveReceipt() {
@@ -2607,7 +3304,7 @@ function pickCategory(picked) {
 function closeClassifyAndNext() {
   closeAllModals();
   if (getDoneCount() >= RECEIPTS.length) {
-    showToast('🎉 12장 전부 정리 완료! 에메랄드 화살표를 따라 김민서 팀장님께 보고하세요!', 4500);
+    showToast(`🎉 ${RECEIPTS.length}장 전부 정리 완료! 에메랄드 화살표를 따라 김민서 팀장님께 보고하세요!`, 4500);
   }
 }
 
@@ -2663,11 +3360,15 @@ function openSheetModal() {
   const statusEl = document.getElementById('seesaw-status');
   if (doneItems.length === RECEIPTS.length) {
     const ch = getCurrentChapter();
-    statusEl.innerHTML = `🎉 <span style="color:#059669;">완벽한 균형! 자산 ${fmtWon(ch.assetTotal)} = 부채 ${fmtWon(ch.liabTotal)} + 자본 ${fmtWon(ch.equityTotal)}!</span>`;
+    if (ch.drawCount && ch.drawCount < ch.receipts.length) {
+      statusEl.innerHTML = `🎉 <span style="color:#059669;">${ch.code} (${RECEIPTS.length}/${ch.receipts.length}문항 랜덤 세트) 검증 완료!</span>`;
+    } else {
+      statusEl.innerHTML = `🎉 <span style="color:#059669;">완벽한 균형! 자산 ${fmtWon(ch.assetTotal)} = 부채 ${fmtWon(ch.liabTotal)} + 자본 ${fmtWon(ch.equityTotal)}!</span>`;
+    }
   } else if (aSum === rSum && doneItems.length > 0) {
     statusEl.textContent = '✨ 지금도 양쪽 균형이 딱 맞고 있어요! 남은 영수증도 마저 찾아볼까요?';
   } else {
-    statusEl.textContent = `영수증 ${doneItems.length}/12장 반영됨 · 모두 찾으면 정확히 평형이 맞춰져요!`;
+    statusEl.textContent = `영수증 ${doneItems.length}/${RECEIPTS.length}장 반영됨 · 모두 찾으면 정확히 평형이 맞춰져요!`;
   }
 
   const rowHtml = (cat) => {
@@ -2739,6 +3440,8 @@ function renderBagList() {
 function openBagModal() {
   sfx.click();
   state.modalOpen = true;
+  const allTab = document.getElementById('bag-tab-all');
+  if (allTab) allTab.textContent = `전체 (${RECEIPTS.length})`;
   renderBagList();
   document.getElementById('bag-modal').classList.add('open');
 }
@@ -2762,12 +3465,19 @@ function openFinaleModal() {
   document.getElementById('fin-msg').textContent = ch.finale.replace('{name}', state.nick);
   const finEq = document.querySelector('#finale-modal .explain-card');
   if (finEq) {
-    finEq.innerHTML = `<div style="font-size:12px; font-weight:700; color:#475569; margin-bottom:4px;">GL 코퍼레이션 ${ch.code} · ${ch.title} 최종 재무상태표 균형 검증</div>
-      <div class="num" style="font-size:17px; font-weight:900;">
-        <span style="color:#1d4ed8;">자산 ${fmtWon(ch.assetTotal)}</span> =
-        <span style="color:#be123c;">부채 ${fmtWon(ch.liabTotal)}</span> +
-        <span style="color:#047857;">자본 ${fmtWon(ch.equityTotal)}</span>
-      </div>`;
+    if (ch.drawCount && ch.drawCount < ch.receipts.length) {
+      finEq.innerHTML = `<div style="font-size:12px; font-weight:700; color:#475569; margin-bottom:4px;">GL 코퍼레이션 ${ch.code} · ${ch.title} 기출 실전 세트 완료</div>
+        <div class="num" style="font-size:17px; font-weight:900; color:#059669;">
+          총 ${ch.receipts.length}문항 풀 중 랜덤 ${RECEIPTS.length}문항 검증 완료!
+        </div>`;
+    } else {
+      finEq.innerHTML = `<div style="font-size:12px; font-weight:700; color:#475569; margin-bottom:4px;">GL 코퍼레이션 ${ch.code} · ${ch.title} 최종 재무상태표 균형 검증</div>
+        <div class="num" style="font-size:17px; font-weight:900;">
+          <span style="color:#1d4ed8;">자산 ${fmtWon(ch.assetTotal)}</span> =
+          <span style="color:#be123c;">부채 ${fmtWon(ch.liabTotal)}</span> +
+          <span style="color:#047857;">자본 ${fmtWon(ch.equityTotal)}</span>
+        </div>`;
+    }
   }
   const nextChBtn = document.getElementById('btn-next-ch');
   if (nextChBtn) {
@@ -2814,7 +3524,7 @@ function downloadCertificatePNG() {
 
   ctx.fillStyle = '#334155'; ctx.font = '600 26px Pretendard, sans-serif';
   ctx.fillText('위 학생은 GL 코퍼레이션 18층 재무팀 결산 체험에서', 600, 448);
-  ctx.fillText('영수증 12장을 모두 찾아 자산·부채·자본으로 정확히 분류하고', 600, 488);
+  ctx.fillText(`영수증 ${RECEIPTS.length}장을 모두 찾아 회계 분류 및 분개를 정확히 완성하고`, 600, 488);
   const ch = getCurrentChapter(); ctx.fillText(`${ch.code} (${ch.title}) · 자산(${(ch.assetTotal/10000).toLocaleString()}만) = 부채(${(ch.liabTotal/10000).toLocaleString()}만) + 자본(${(ch.equityTotal/10000).toLocaleString()}만) 완성`, 600, 528);
 
   const firstTryCount = RECEIPTS.filter((r) => state.found[r.id]?.firstTry).length;
@@ -2937,6 +3647,32 @@ document.getElementById('cm-hint-btn').addEventListener('click', () => {
 document.querySelectorAll('.choice-btn').forEach((btn) => {
   btn.addEventListener('click', () => pickCategory(btn.dataset.pick));
 });
+document.querySelectorAll('.multi-card').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    sfx.click();
+    const k = btn.dataset.mpick;
+    if (state.multiPick.has(k)) { state.multiPick.delete(k); btn.classList.remove('selected'); }
+    else { state.multiPick.add(k); btn.classList.add('selected'); }
+  });
+});
+document.getElementById('cm-multi-submit').addEventListener('click', () => {
+  const r = state.activeReceipt;
+  if (!r) return;
+  if (state.multiPick.size === 0) { showToast('최소 1개 이상 선택해 주세요!'); return; }
+  state.found[r.id].tries += 1;
+  const ok = setEq(state.multiPick, r.answers);
+  showResultFeedback(r, ok, [...state.multiPick][0]);
+});
+document.getElementById('cm-journal-submit').addEventListener('click', () => {
+  const r = state.activeReceipt;
+  if (!r) return;
+  if (state.jDebitPick.size === 0 || state.jCreditPick.size === 0) {
+    showToast('차변과 대변에 각각 1개 이상 선택해 주세요!'); return;
+  }
+  state.found[r.id].tries += 1;
+  const ok = setEq(state.jDebitPick, r.ansDebit) && setEq(state.jCreditPick, r.ansCredit);
+  showResultFeedback(r, ok, r.category);
+});
 
 document.querySelectorAll('[data-close]').forEach((btn) => {
   btn.addEventListener('click', closeAllModals);
@@ -2994,6 +3730,12 @@ function openChapterLobby() {
   renderChapterBar();
 }
 document.getElementById('btn-go-lobby').addEventListener('click', openChapterLobby);
+const reshuffleBtn = document.getElementById('btn-reshuffle-top');
+if (reshuffleBtn) reshuffleBtn.addEventListener('click', () => {
+  sfx.click(); resetChapterProgress();
+  const ch = getCurrentChapter();
+  showToast(`🎲 ${ch.code} 새 문제 세트(${RECEIPTS.length}장)와 위치를 랜덤으로 뽑았어요!`);
+});
 document.getElementById('btn-ch-menu').addEventListener('click', openChapterLobby);
 
 /* =========================================================
